@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salterra — Marketing Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --sand:#f8f0e1;--flamingo:#daa39c;--white:#ffffff;
+  --clay:#ac624d;--sea:#a9babf;--night:#484d5c;
+  --sand-mid:#f2e8d5;--sand-deep:#ede3cc;
+  --clay-d:rgba(172,98,77,.10);--clay-b:rgba(172,98,77,.22);
+  --sea-d:rgba(169,186,191,.14);--sea-b:rgba(169,186,191,.32);
+  --night-d:rgba(72,77,92,.07);--night-b:rgba(72,77,92,.13);
+  --night-deep:#2f3341;--night-deeper:#1e2130;
+  --flam-d:rgba(218,163,156,.14);
+  --ok:#7aaf98;--warn:#c8a364;--danger:#c46a5a;
+  --t1:#1e2130;--t2:rgba(72,77,92,.65);--t3:rgba(72,77,92,.38);
+  --r:6px;--rl:10px;
+  --sh:0 1px 4px rgba(30,33,48,.07);
+  --shm:0 4px 16px rgba(30,33,48,.09);
+  --shl:0 12px 40px rgba(30,33,48,.13);
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--sand);color:var(--t1);min-height:100vh;overflow:hidden;font-size:14px;line-height:1.6}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--sea);border-radius:4px}
+
+/* ── AUTH SCREEN ── */
+.auth-wrap{position:fixed;inset:0;background:var(--night-deeper);display:flex;align-items:center;justify-content:center;z-index:999}
+.auth-card{background:var(--white);border-radius:14px;padding:44px 48px;width:460px;max-width:95vw;box-shadow:var(--shl)}
+.auth-logo{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:300;color:var(--t1);margin-bottom:4px}
+.auth-logo em{font-style:italic;color:var(--flamingo)}
+.auth-sub{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--t3);margin-bottom:32px}
+.auth-tabs{display:flex;gap:0;border-bottom:1px solid var(--night-b);margin-bottom:24px}
+.auth-tab{padding:9px 20px;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border-bottom:2px solid transparent;color:var(--t3);transition:all .18s;background:none;border-top:none;border-left:none;border-right:none;font-family:'DM Sans',sans-serif}
+.auth-tab.active{color:var(--clay);border-bottom-color:var(--clay)}
+.auth-form{display:none}.auth-form.active{display:block}
+.auth-error{font-size:12px;color:var(--danger);margin-top:10px;display:none}
+.auth-footer{font-size:11px;color:var(--t3);margin-top:20px;text-align:center}
+
+/* ── APP LAYOUT ── */
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:220px;min-width:220px;background:var(--night-deeper);display:flex;flex-direction:column;border-right:1px solid rgba(255,255,255,.04);z-index:100}
+.sb-brand{padding:22px 18px 16px;border-bottom:1px solid rgba(255,255,255,.05)}
+.sb-coll{font-size:8px;letter-spacing:.28em;text-transform:uppercase;color:var(--sea);opacity:.55;margin-bottom:4px}
+.sb-name{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:400;color:var(--white);line-height:1.15}
+.sb-name em{font-style:italic;color:var(--flamingo);font-size:17px}
+.sb-role{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.2);margin-top:4px}
+.sb-nav{flex:1;overflow-y:auto;padding:8px 0 12px}
+.sb-group{font-size:8px;letter-spacing:.28em;text-transform:uppercase;color:rgba(255,255,255,.16);padding:12px 18px 4px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 18px;cursor:pointer;color:rgba(255,255,255,.38);font-size:12px;font-weight:400;transition:all .18s;border-left:2px solid transparent;user-select:none}
+.nav-item svg{width:13px;height:13px;opacity:.6;flex-shrink:0}
+.nav-item:hover{color:rgba(255,255,255,.72);background:rgba(255,255,255,.03)}
+.nav-item.active{color:var(--white);background:rgba(218,163,156,.08);border-left-color:var(--flamingo)}
+.nav-item.active svg{opacity:1}
+.nb{margin-left:auto;font-size:9px;padding:2px 6px;border-radius:9px;font-weight:500}
+.nb-clay{background:var(--clay);color:#fff}
+.nb-sea{background:rgba(169,186,191,.22);color:var(--sea)}
+.sb-foot{padding:12px 18px;border-top:1px solid rgba(255,255,255,.05)}
+.sb-user{font-size:10px;color:rgba(255,255,255,.3);display:flex;align-items:center;gap:7px}
+.sb-dot{width:6px;height:6px;border-radius:50%;background:var(--ok);flex-shrink:0}
+.sb-logout{margin-top:6px;font-size:10px;color:rgba(255,255,255,.25);cursor:pointer;letter-spacing:.04em;transition:color .15s}
+.sb-logout:hover{color:var(--flamingo)}
+.sb-season{font-size:10px;color:var(--flamingo);opacity:.65;margin-top:3px;letter-spacing:.05em}
+
+/* ── MAIN ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{height:54px;background:rgba(248,240,225,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--night-b);padding:0 26px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;position:sticky;top:0;z-index:50}
+.tb-left{display:flex;align-items:baseline;gap:8px}
+.tb-title{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:400;color:var(--t1)}
+.tb-sub{font-size:11px;color:var(--t3);letter-spacing:.05em}
+.tb-right{display:flex;align-items:center;gap:9px}
+.page-scroll{flex:1;overflow-y:auto}
+.page{display:none;padding:26px 26px 60px;animation:fadeUp .25s ease}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── BUTTONS ── */
+.btn{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;padding:8px 15px;border-radius:var(--r);border:none;cursor:pointer;transition:all .18s;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.btn svg{width:12px;height:12px}
+.btn-primary{background:var(--clay);color:#fff}.btn-primary:hover{background:#963f2d}
+.btn-ghost{background:transparent;border:1px solid var(--night-b);color:var(--night)}.btn-ghost:hover{border-color:var(--night);background:var(--night-d)}
+.btn-night{background:var(--night-deep);color:#fff}.btn-night:hover{background:var(--night-deeper)}
+.btn-danger{background:rgba(196,106,90,.1);color:var(--danger);border:1px solid rgba(196,106,90,.2)}.btn-danger:hover{background:rgba(196,106,90,.18)}
+.btn-sm{padding:5px 10px;font-size:10px}
+.btn-xs{padding:3px 8px;font-size:9px}
+.btn-icon{padding:6px}
+
+/* ── CARDS ── */
+.card{background:var(--white);border:1px solid var(--night-b);border-radius:var(--rl);padding:18px 20px}
+.card-dark{background:var(--night-deeper);border:1px solid rgba(255,255,255,.05);border-radius:var(--rl);padding:18px 20px}
+.card-sand{background:var(--sand-mid);border:1px solid var(--sand-deep);border-radius:var(--rl);padding:18px 20px}
+.ce{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--clay);margin-bottom:6px}
+.ct{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:400;color:var(--t1);margin-bottom:7px;line-height:1.2}
+.cb{font-size:12.5px;color:var(--t2);line-height:1.7;font-weight:300}
+
+/* ── PAGE HEADER ── */
+.ph{margin-bottom:22px}
+.ph-ey{font-size:9px;letter-spacing:.28em;text-transform:uppercase;color:var(--clay);margin-bottom:5px}
+.ph-title{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:300;line-height:1.1;color:var(--t1)}
+.ph-title em{font-style:italic;color:var(--t3)}
+.ph-desc{font-size:13px;color:var(--t2);margin-top:7px;max-width:560px;line-height:1.75;font-weight:300}
+
+/* ── GRIDS ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.ga{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+
+/* ── KPI CARDS ── */
+.kpi{background:var(--white);border:1px solid var(--night-b);border-radius:var(--rl);padding:16px 18px;position:relative;overflow:hidden}
+.kpi::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px}
+.kpi.kc::after{background:var(--clay)}.kpi.ks::after{background:var(--sea)}.kpi.kf::after{background:var(--flamingo)}.kpi.kn::after{background:var(--night)}
+.kpi-l{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--t3);margin-bottom:5px}
+.kpi-v{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:300;color:var(--t1);line-height:1}
+.kpi-s{font-size:11px;color:var(--t3);margin-top:3px;font-weight:300}
+
+/* ── CHIPS ── */
+.chip{display:inline-flex;align-items:center;font-size:10px;padding:3px 8px;border-radius:20px;font-weight:400;white-space:nowrap}
+.cc{background:var(--clay-d);color:var(--clay);border:1px solid var(--clay-b)}
+.cs{background:var(--sea-d);color:#4e8a96;border:1px solid var(--sea-b)}
+.cf{background:var(--flam-d);color:#9a5a52;border:1px solid rgba(218,163,156,.28)}
+.cn{background:var(--night-d);color:var(--night);border:1px solid var(--night-b)}
+.cok{background:rgba(122,175,152,.12);color:#3d8a6a;border:1px solid rgba(122,175,152,.28)}
+.cw{background:rgba(200,163,100,.12);color:#8a6520;border:1px solid rgba(200,163,100,.28)}
+.cd{background:rgba(196,106,90,.1);color:var(--danger);border:1px solid rgba(196,106,90,.2)}
+.sdot{width:6px;height:6px;border-radius:50%;display:inline-block;margin-right:5px;flex-shrink:0}
+.sok{background:var(--ok)}.swarn{background:var(--warn)}.sdanger{background:var(--danger)}.sgray{background:var(--sea);opacity:.5}
+
+/* ── TABLE ── */
+.tbl{width:100%;border-collapse:collapse}
+.tbl thead tr{border-bottom:1px solid var(--night-b)}
+.tbl th{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--t3);padding:9px 12px;text-align:left;font-weight:500;white-space:nowrap}
+.tbl td{padding:11px 12px;font-size:12.5px;color:var(--t1);border-bottom:1px solid var(--night-d);vertical-align:middle;font-weight:300}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--sand-mid)}
+.tbl .tda{display:flex;gap:5px;justify-content:flex-end;opacity:0;transition:opacity .15s}
+.tbl tr:hover .tda{opacity:1}
+
+/* ── PROGRESS ── */
+.pbar{height:3px;background:var(--sand-deep);border-radius:2px;overflow:hidden;margin-top:5px}
+.pfill{height:100%;border-radius:2px;transition:width .8s ease}
+.pc{background:var(--clay)}.ps{background:var(--sea)}.pf{background:var(--flamingo)}.pn{background:var(--night)}.pok{background:var(--ok)}
+
+/* ── MODAL ── */
+.mo{position:fixed;inset:0;background:rgba(20,22,35,.55);backdrop-filter:blur(8px);z-index:500;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .22s}
+.mo.open{opacity:1;pointer-events:all}
+.mc{background:var(--white);border-radius:12px;width:540px;max-width:95vw;max-height:88vh;overflow-y:auto;box-shadow:var(--shl);transform:translateY(16px) scale(.98);transition:transform .22s}
+.mo.open .mc{transform:translateY(0) scale(1)}
+.mh{padding:20px 24px 14px;border-bottom:1px solid var(--night-b);display:flex;align-items:flex-start;justify-content:space-between;position:sticky;top:0;background:var(--white);z-index:2}
+.mt{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:400;color:var(--t1)}
+.mx{background:none;border:none;cursor:pointer;color:var(--t3);font-size:17px;line-height:1;padding:2px 4px;border-radius:4px;transition:all .15s}
+.mx:hover{background:var(--night-d);color:var(--t1)}
+.mb{padding:18px 24px 24px}
+.mf{padding:14px 24px;border-top:1px solid var(--night-b);display:flex;justify-content:flex-end;gap:9px;position:sticky;bottom:0;background:var(--white)}
+
+/* ── FORMS ── */
+.fg{margin-bottom:14px}
+.fl{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--t3);margin-bottom:6px;font-weight:500}
+.fi,.fsel,.fta{width:100%;padding:8px 11px;border:1px solid var(--night-b);border-radius:var(--r);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--t1);background:var(--white);transition:border-color .15s;outline:none}
+.fi:focus,.fsel:focus,.fta:focus{border-color:var(--sea);box-shadow:0 0 0 3px var(--sea-d)}
+.fta{resize:vertical;min-height:72px;line-height:1.6}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+
+/* ── SECTION HEADER ROW ── */
+.shr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.slbl{font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--night)}
+.divider{display:flex;align-items:center;gap:9px;margin:18px 0}
+.divider-line{flex:1;height:1px;background:var(--night-b)}
+.divider-lbl{font-size:8px;letter-spacing:.24em;text-transform:uppercase;color:var(--t3);white-space:nowrap}
+
+/* ── ALERT ── */
+.alert{border-radius:var(--rl);padding:12px 16px;display:flex;align-items:flex-start;gap:11px;margin-bottom:16px;font-size:12.5px}
+.alert-icon{font-size:15px;flex-shrink:0;margin-top:1px}
+.alert-title{font-weight:500;margin-bottom:2px;font-size:13px}
+.alert-body{color:var(--t2);font-weight:300}
+.alert.clay{background:var(--clay-d);border:1px solid var(--clay-b)}.alert.clay .alert-title{color:var(--clay)}
+.alert.sea{background:var(--sea-d);border:1px solid var(--sea-b)}.alert.sea .alert-title{color:#4e8a96}
+.alert.sand{background:var(--flam-d);border:1px solid rgba(218,163,156,.28)}.alert.sand .alert-title{color:var(--night)}
+
+/* ── EMPTY STATE ── */
+.empty{text-align:center;padding:42px 20px;color:var(--t3)}
+.empty svg{width:32px;height:32px;opacity:.28;margin-bottom:10px}
+.empty-t{font-size:13px;font-weight:500;color:var(--t2);margin-bottom:5px}
+.empty-d{font-size:12px;font-weight:300}
+
+/* ── TOAST ── */
+#toasts{position:fixed;bottom:22px;right:22px;z-index:1000;display:flex;flex-direction:column;gap:7px}
+.toast{background:var(--night-deeper);color:#fff;padding:11px 16px;border-radius:var(--r);font-size:12.5px;box-shadow:var(--shl);animation:slideIn .2s ease;max-width:280px;display:flex;align-items:center;gap:9px}
+.toast.ok::before{content:'✓';color:var(--ok);font-weight:600}
+.toast.err::before{content:'✕';color:var(--danger);font-weight:600}
+@keyframes slideIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
+
+/* ── DASHBOARD HERO ── */
+.dhero{background:var(--night-deeper);border-radius:var(--rl);padding:26px 30px;margin-bottom:16px;position:relative;overflow:hidden}
+.dhero::before{content:'';position:absolute;right:-70px;top:-70px;width:280px;height:280px;border-radius:50%;border:1px solid rgba(169,186,191,.05)}
+.dhero::after{content:'';position:absolute;right:-20px;bottom:-20px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(218,163,156,.05) 0%,transparent 70%)}
+.dh-ey{font-size:8px;letter-spacing:.28em;text-transform:uppercase;color:var(--flamingo);opacity:.7;margin-bottom:7px}
+.dh-t{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:300;color:#fff;line-height:1.1;margin-bottom:9px}
+.dh-t em{font-style:italic;color:rgba(255,255,255,.3)}
+.dh-d{font-size:12.5px;color:rgba(255,255,255,.38);font-weight:300;line-height:1.7;max-width:480px}
+.dh-stats{display:flex;gap:24px;margin-top:20px;flex-wrap:wrap}
+.dh-s{border-left:1px solid rgba(255,255,255,.08);padding-left:16px}
+.dh-sl{font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.22);margin-bottom:3px}
+.dh-sv{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:300;color:rgba(255,255,255,.65);line-height:1}
+
+/* ── QA GRID ── */
+.qa-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:16px}
+.qa{background:var(--white);border:1px solid var(--night-b);border-radius:var(--rl);padding:13px 14px;cursor:pointer;transition:all .18s;text-align:center}
+.qa:hover{border-color:var(--sea-b);transform:translateY(-1px);box-shadow:var(--sh)}
+.qa-icon{font-size:19px;margin-bottom:4px}
+.qa-l{font-size:11px;font-weight:500;color:var(--t1)}
+.qa-s{font-size:10px;color:var(--t3);margin-top:1px}
+
+/* ── TASK ── */
+.task{display:flex;align-items:flex-start;gap:11px;padding:10px 13px;background:var(--white);border:1px solid var(--night-b);border-radius:var(--r);margin-bottom:6px;transition:all .18s}
+.task:hover{box-shadow:var(--sh);border-color:var(--sea-b)}
+.task.done{opacity:.42}
+.tck{width:16px;height:16px;border-radius:3px;border:1.5px solid var(--night-b);flex-shrink:0;margin-top:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;background:var(--white)}
+.tck:hover{border-color:var(--clay)}
+.tck.on{background:var(--clay);border-color:var(--clay)}
+.tck.on::after{content:'✓';font-size:9px;color:#fff;line-height:1}
+.tc{flex:1;min-width:0}
+.tt{font-size:13px;color:var(--t1);font-weight:400;line-height:1.4}
+.task.done .tt{text-decoration:line-through}
+.tm{font-size:11px;color:var(--t3);margin-top:2px;font-weight:300}
+.tact{display:flex;gap:4px;flex-shrink:0;opacity:0;transition:opacity .15s}
+.task:hover .tact{opacity:1}
+
+/* ── CAMPAIGN ITEM ── */
+.ci{background:var(--white);border:1px solid var(--night-b);border-radius:var(--rl);padding:14px 18px;margin-bottom:7px;display:grid;grid-template-columns:100px 1fr auto;gap:14px;align-items:center;transition:all .18s;border-left:3px solid transparent}
+.ci:hover{box-shadow:var(--sh)}
+.ci.s-active{border-left-color:var(--clay)}.ci.s-upcoming{border-left-color:var(--sea)}.ci.s-planned{border-left-color:var(--sand-deep)}.ci.s-complete{border-left-color:var(--t3);opacity:.6}
+.ci-season{font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase}
+.ci-season.active{color:var(--clay)}.ci-season.upcoming{color:#4e8a96}.ci-season.planned,.ci-season.complete{color:var(--t3)}
+.ci-name{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:400;color:var(--t1);margin-bottom:2px}
+.ci-focus{font-size:11.5px;color:var(--t2);font-weight:300}
+.ci-chips{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.ci-act{display:flex;gap:4px;margin-top:5px;opacity:0;transition:opacity .15s}
+.ci:hover .ci-act{opacity:1}
+
+/* ── BUDGET LINE ── */
+.bl{background:var(--white);border:1px solid var(--night-b);border-radius:var(--rl);padding:15px 18px;margin-bottom:7px}
+.bl-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.bl-name{font-size:13px;font-weight:500;color:var(--t1)}
+.bl-amounts{font-size:12px;color:var(--t2);font-weight:300}
+.bl-group{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--t3);margin-bottom:3px}
+.bl-sub{font-size:10px;color:var(--t3);margin-top:4px}
+
+/* ── CONTENT ITEM ── */
+.cont-item{background:var(--white);border:1px solid var(--night-b);border-radius:var(--rl);padding:14px 18px;margin-bottom:7px;transition:all .18s}
+.cont-item:hover{box-shadow:var(--sh)}
+.cont-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.cont-title{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:400;color:var(--t1)}
+.cont-meta{font-size:11px;color:var(--t3);margin-top:2px;font-weight:300}
+.cont-link{font-size:11px;color:var(--sea);text-decoration:none;display:inline-flex;align-items:center;gap:4px;margin-top:5px}
+.cont-link:hover{color:var(--clay)}
+.cont-act{display:flex;gap:4px;opacity:0;transition:opacity .15s;flex-shrink:0}
+.cont-item:hover .cont-act{opacity:1}
+
+/* ── PROPERTY ITEM ── */
+.prop-item{background:var(--white);border:1px solid var(--night-b);border-radius:var(--rl);padding:14px 18px;margin-bottom:7px;transition:all .18s}
+.prop-item:hover{box-shadow:var(--sh)}
+.prop-name{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:400;color:var(--t1);margin-bottom:3px}
+.prop-cat{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--clay);margin-bottom:4px}
+
+/* ── CANARY STATS ── */
+.canary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.cstat{background:var(--white);border:1px solid var(--night-b);border-radius:var(--rl);padding:14px 16px;text-align:center}
+.cstat-v{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;color:var(--t1);line-height:1}
+.cstat-l{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--t3);margin-top:4px}
+
+/* ── PARTNERSHIP ── */
+.part-item{background:var(--white);border:1px solid var(--night-b);border-radius:var(--rl);padding:13px 16px;margin-bottom:6px;display:grid;grid-template-columns:80px 140px 1fr auto auto;gap:12px;align-items:center;transition:all .15s}
+.part-item:hover{box-shadow:var(--sh)}
+.part-stage{font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.part-stage.planned{color:var(--t3)}.part-stage.confirmed{color:var(--warn)}.part-stage.executed{color:var(--ok)}.part-stage.declined{color:var(--danger)}
+.part-pub{font-size:12.5px;font-weight:500;color:var(--t1)}
+.part-desc{font-size:12px;color:var(--t2);font-weight:300}
+.part-reach{font-size:11px;color:var(--t3);text-align:right}
+.part-act{display:flex;gap:4px;opacity:0;transition:opacity .15s}
+.part-item:hover .part-act{opacity:1}
+
+/* ── META SOCIAL ── */
+.meta-connect{background:var(--night-deeper);border-radius:var(--rl);padding:28px 32px;text-align:center;margin-bottom:18px}
+.meta-connect-title{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:300;color:#fff;margin-bottom:8px}
+.meta-connect-desc{font-size:12.5px;color:rgba(255,255,255,.4);font-weight:300;margin-bottom:18px;max-width:420px;margin-left:auto;margin-right:auto}
+.ig-post{background:var(--white);border:1px solid var(--night-b);border-radius:var(--rl);padding:14px 16px;margin-bottom:7px;display:grid;grid-template-columns:50px 1fr auto;gap:12px;align-items:center}
+.ig-thumb{width:50px;height:50px;border-radius:6px;background:var(--sand-deep);object-fit:cover;flex-shrink:0}
+.ig-thumb-ph{width:50px;height:50px;border-radius:6px;background:linear-gradient(135deg,var(--flamingo),var(--clay));flex-shrink:0}
+.ig-caption{font-size:12px;color:var(--t1);line-height:1.5;margin-bottom:4px}
+.ig-date{font-size:10px;color:var(--t3)}
+.ig-stats{display:flex;gap:12px;text-align:right}
+.ig-stat-v{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:300;color:var(--t1);line-height:1}
+.ig-stat-l{font-size:9px;color:var(--t3);letter-spacing:.08em;text-transform:uppercase}
+.meta-kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+
+/* ── RESIDENCES ── */
+.res-hero{background:var(--night-deeper);border-radius:var(--rl);padding:24px 28px;margin-bottom:16px;position:relative;overflow:hidden}
+.res-hero::before{content:'';position:absolute;right:-60px;bottom:-60px;width:240px;height:240px;border-radius:50%;border:1px solid rgba(169,186,191,.05)}
+.rh-ey{font-size:8px;letter-spacing:.28em;text-transform:uppercase;color:var(--flamingo);opacity:.7;margin-bottom:6px}
+.rh-t{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:300;color:#fff;line-height:1.1;margin-bottom:8px}
+.rh-t em{font-style:italic;color:rgba(255,255,255,.3)}
+.rh-stats{display:flex;gap:22px;margin-top:18px;flex-wrap:wrap}
+.rh-s{border-left:1px solid rgba(255,255,255,.08);padding-left:14px}
+.rh-sl{font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.22);margin-bottom:2px}
+.rh-sv{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:300;color:rgba(255,255,255,.65);line-height:1}
+
+/* ── SPINNER ── */
+.spin{width:18px;height:18px;border:2px solid var(--sand-deep);border-top-color:var(--clay);border-radius:50%;animation:sp .7s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+@media(max-width:900px){
+  .sidebar{width:54px;min-width:54px}
+  .sb-brand>*:not(.sb-coll),.sb-group,.nav-item .nlbl,.nb,.sb-foot>*:not(.sb-dot){display:none}
+  .nav-item{justify-content:center;padding:9px}
+  .g4,.qa-grid{grid-template-columns:1fr 1fr}
+  .canary-grid{grid-template-columns:1fr 1fr}
+  .meta-kpi-row{grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px){
+  .g2,.g3{grid-template-columns:1fr}
+  .ci{grid-template-columns:1fr;gap:7px}
+  .part-item{grid-template-columns:1fr;gap:6px}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ AUTH SCREEN ══════════════════════════════════════════════ -->
+<div class="auth-wrap" id="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo">Salterra <em>Platform</em></div>
+    <div class="auth-sub">Marketing Director · Command Center</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="authTab('login')">Sign In</button>
+      <button class="auth-tab" onclick="authTab('signup')">Create Account</button>
+    </div>
+
+    <div class="auth-form active" id="af-login">
+      <div class="fg"><label class="fl">Email</label><input class="fi" id="li-email" type="email" placeholder="you@salterra.com" /></div>
+      <div class="fg"><label class="fl">Password</label><input class="fi" id="li-pass" type="password" placeholder="••••••••" /></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="doLogin()">Sign In</button>
+      <div class="auth-error" id="li-err"></div>
+      <div class="auth-footer">Forgot password? <span style="color:var(--clay);cursor:pointer;" onclick="doReset()">Reset via email</span></div>
+    </div>
+
+    <div class="auth-form" id="af-signup">
+      <div class="fg"><label class="fl">Full Name</label><input class="fi" id="su-name" type="text" placeholder="Your name" /></div>
+      <div class="fg"><label class="fl">Email</label><input class="fi" id="su-email" type="email" placeholder="you@salterra.com" /></div>
+      <div class="fg"><label class="fl">Password (min 6 chars)</label><input class="fi" id="su-pass" type="password" placeholder="••••••••" /></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="doSignup()">Create Account</button>
+      <div class="auth-error" id="su-err"></div>
+      <div class="auth-footer">Accounts require approval. Contact your Marketing Director.</div>
+    </div>
+
+    <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--night-b);">
+      <div style="font-size:10px;color:var(--t3);line-height:1.7;">
+        <strong style="color:var(--t2);">First time setup?</strong> Enter your Supabase credentials below.
+      </div>
+      <details style="margin-top:8px;">
+        <summary style="font-size:11px;color:var(--clay);cursor:pointer;font-weight:500;">Configure Supabase →</summary>
+        <div style="margin-top:10px;">
+          <div class="fg"><label class="fl">Project URL</label><input class="fi" id="cfg-url" placeholder="https://xxxx.supabase.co" /></div>
+          <div class="fg"><label class="fl">Publishable Key</label><input class="fi" id="cfg-key" placeholder="sb_publishable_..." /></div>
+          <button class="btn btn-ghost btn-sm" onclick="saveConfig()" style="width:100%;justify-content:center;">Save Configuration</button>
+        </div>
+      </details>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN APP ══════════════════════════════════════════════════ -->
+<div class="app" id="main-app" style="display:none;">
+
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-coll">Luxury Collection</div>
+      <div class="sb-name">Salterra<br><em>Resort & Spa</em></div>
+      <div class="sb-role">Marketing Director</div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-group">Overview</div>
+      <div class="nav-item active" onclick="nav('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span class="nlbl">Dashboard</span>
+      </div>
+      <div class="nav-item" onclick="nav('tasks')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+        <span class="nlbl">Tasks</span>
+        <span class="nb nb-clay" id="task-nb">—</span>
+      </div>
+      <div class="sb-group">Marketing</div>
+      <div class="nav-item" onclick="nav('campaigns')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        <span class="nlbl">Campaigns</span>
+        <span class="nb nb-clay" id="camp-nb">—</span>
+      </div>
+      <div class="nav-item" onclick="nav('budget')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        <span class="nlbl">Budget</span>
+      </div>
+      <div class="nav-item" onclick="nav('partnerships')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="nlbl">Partnerships & PR</span>
+      </div>
+      <div class="nav-item" onclick="nav('content')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span class="nlbl">Content</span>
+      </div>
+      <div class="sb-group">Property</div>
+      <div class="nav-item" onclick="nav('property')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span class="nlbl">Property Initiatives</span>
+      </div>
+      <div class="nav-item" onclick="nav('guest')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span class="nlbl">Guest Experience</span>
+      </div>
+      <div class="nav-item" onclick="nav('residences')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 22V9l11-7 11 7v13"/><path d="M9 22V12h6v10"/></svg>
+        <span class="nlbl">Residences</span>
+      </div>
+      <div class="sb-group">Analytics</div>
+      <div class="nav-item" onclick="nav('social')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+        <span class="nlbl">Social Insights</span>
+      </div>
+    </nav>
+    <div class="sb-foot">
+      <div class="sb-user"><div class="sb-dot"></div><span id="sb-email-disp">—</span></div>
+      <div class="sb-logout" onclick="doLogout()">Sign out</div>
+      <div class="sb-season">Spring Season · 2026</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="tb-left">
+        <div class="tb-title" id="pg-title">Command Center</div>
+        <div class="tb-sub" id="pg-sub"></div>
+      </div>
+      <div class="tb-right">
+        <button class="btn btn-ghost btn-sm" onclick="nav('tasks')">Priorities</button>
+        <button class="btn btn-primary btn-sm" id="tb-add-btn" onclick="openAdd()">+ Add</button>
+      </div>
+    </div>
+
+    <div class="page-scroll">
+
+      <!-- ══ DASHBOARD ══ -->
+      <div class="page active" id="page-dashboard">
+        <div class="dhero">
+          <div class="dh-ey">Salterra Resort & Spa · Luxury Collection · South Caicos</div>
+          <div class="dh-t">Marketing Director<br><em>Command Center</em></div>
+          <div class="dh-d">Strategy, campaigns, budget, content, and performance — all in one place. 50–70% of your time belongs to strategy. This platform keeps you there.</div>
+          <div class="dh-stats">
+            <div class="dh-s"><div class="dh-sl">Active Campaigns</div><div class="dh-sv" id="d-camps">—</div></div>
+            <div class="dh-s"><div class="dh-sl">Open Tasks</div><div class="dh-sv" id="d-tasks">—</div></div>
+            <div class="dh-s"><div class="dh-sl">Budget Used</div><div class="dh-sv" id="d-budget">—</div></div>
+            <div class="dh-s"><div class="dh-sl">PR / Partners Active</div><div class="dh-sv" id="d-pr">—</div></div>
+            <div class="dh-s"><div class="dh-sl">Content In Progress</div><div class="dh-sv" id="d-content">—</div></div>
+          </div>
+        </div>
+
+        <div class="qa-grid">
+          <div class="qa" onclick="nav('campaigns');setTimeout(()=>openAdd(),200)"><div class="qa-icon">📅</div><div class="qa-l">New Campaign</div><div class="qa-s">Add to calendar</div></div>
+          <div class="qa" onclick="nav('tasks');setTimeout(()=>openAdd(),200)"><div class="qa-icon">✅</div><div class="qa-l">Add Task</div><div class="qa-s">Priorities</div></div>
+          <div class="qa" onclick="nav('content');setTimeout(()=>openAdd(),200)"><div class="qa-icon">🎬</div><div class="qa-l">Log Content</div><div class="qa-s">Shoots & assets</div></div>
+          <div class="qa" onclick="nav('partnerships');setTimeout(()=>openAdd(),200)"><div class="qa-icon">📰</div><div class="qa-l">Log Partnership</div><div class="qa-s">PR & outreach</div></div>
+        </div>
+
+        <!-- Health Indicators -->
+        <div class="g2" style="margin-bottom:14px;">
+          <div class="card">
+            <div class="shr"><div class="slbl">Initiative Health</div></div>
+            <div id="d-health"><div class="spin"></div></div>
+          </div>
+          <div class="card">
+            <div class="shr"><div class="slbl">Open Tasks by Priority</div><button class="btn btn-ghost btn-sm" onclick="nav('tasks')">View all</button></div>
+            <div id="d-task-list"><div class="spin"></div></div>
+          </div>
+        </div>
+
+        <div class="g2">
+          <div class="card">
+            <div class="shr"><div class="slbl">Active Campaigns</div><button class="btn btn-ghost btn-sm" onclick="nav('campaigns')">View all</button></div>
+            <div id="d-camp-list"><div class="spin"></div></div>
+          </div>
+          <div class="card">
+            <div class="shr"><div class="slbl">Budget Overview</div><button class="btn btn-ghost btn-sm" onclick="nav('budget')">Full view</button></div>
+            <div id="d-budget-list"><div class="spin"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ TASKS ══ -->
+      <div class="page" id="page-tasks">
+        <div class="ph"><div class="ph-ey">Director Priorities</div><div class="ph-title">Tasks &<br><em>Priorities</em></div><div class="ph-desc">Director-level work: strategy decisions, alignments, system builds. Delegate execution. Own strategy.</div></div>
+        <div class="shr">
+          <div style="display:flex;gap:7px;">
+            <select class="fsel" style="width:130px;padding:6px 9px;font-size:12px;" id="tf-status" onchange="loadTasks()"><option value="all">All</option><option value="open">Open</option><option value="done">Done</option></select>
+            <select class="fsel" style="width:130px;padding:6px 9px;font-size:12px;" id="tf-pri" onchange="loadTasks()"><option value="all">All Priorities</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('m-task')">+ Add Task</button>
+        </div>
+        <div class="divider"><div class="divider-line"></div><div class="divider-lbl">High Priority</div><div class="divider-line"></div></div>
+        <div id="tl-high"></div>
+        <div class="divider"><div class="divider-line"></div><div class="divider-lbl">Medium Priority</div><div class="divider-line"></div></div>
+        <div id="tl-med"></div>
+        <div class="divider"><div class="divider-line"></div><div class="divider-lbl">Low Priority</div><div class="divider-line"></div></div>
+        <div id="tl-low"></div>
+        <div id="tasks-empty" style="display:none;"><div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M9 12l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg><div class="empty-t">No tasks</div><div class="empty-d">Add your first priority</div></div></div>
+      </div>
+
+      <!-- ══ CAMPAIGNS ══ -->
+      <div class="page" id="page-campaigns">
+        <div class="ph"><div class="ph-ey">Pillar Two · Demand Generation</div><div class="ph-title">Campaigns &<br><em>Initiatives</em></div><div class="ph-desc">Marriott packages, paid social, Google, retargeting, SEO, and email — tracked against schedule, asset readiness, and budget.</div></div>
+        <div class="g4" style="margin-bottom:16px;">
+          <div class="kpi kc"><div class="kpi-l">Active</div><div class="kpi-v" id="ck-active">—</div></div>
+          <div class="kpi ks"><div class="kpi-l">Upcoming</div><div class="kpi-v" id="ck-upcoming">—</div></div>
+          <div class="kpi kf"><div class="kpi-l">Planned</div><div class="kpi-v" id="ck-planned">—</div></div>
+          <div class="kpi kn"><div class="kpi-l">Completed</div><div class="kpi-v" id="ck-done">—</div></div>
+        </div>
+        <div class="shr">
+          <select class="fsel" style="width:150px;padding:6px 9px;font-size:12px;" id="cf-status" onchange="loadCampaigns()"><option value="all">All Statuses</option><option value="active">Active</option><option value="upcoming">Upcoming</option><option value="planned">Planned</option><option value="complete">Complete</option></select>
+          <button class="btn btn-primary btn-sm" onclick="openModal('m-campaign')">+ Add Campaign</button>
+        </div>
+        <div id="camp-list" style="margin-top:12px;"><div class="spin"></div></div>
+        <div id="camp-empty" style="display:none;"><div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><div class="empty-t">No campaigns yet</div><div class="empty-d">Add your first campaign</div></div></div>
+      </div>
+
+      <!-- ══ BUDGET ══ -->
+      <div class="page" id="page-budget">
+        <div class="ph"><div class="ph-ey">Financial Oversight</div><div class="ph-title">Budget<br><em>Tracker</em></div><div class="ph-desc">2026 marketing budget — Transient, Group, Other, and CoE programs. Track allocated vs spent across all line items.</div></div>
+        <div class="g3" style="margin-bottom:16px;">
+          <div class="kpi kc"><div class="kpi-l">Total Allocated</div><div class="kpi-v" id="bk-alloc">—</div><div class="kpi-s">2026 plan</div></div>
+          <div class="kpi ks"><div class="kpi-l">Total Spent</div><div class="kpi-v" id="bk-spent">—</div><div class="kpi-s">Year to date</div></div>
+          <div class="kpi kf"><div class="kpi-l">Remaining</div><div class="kpi-v" id="bk-rem">—</div><div class="kpi-s">Available</div></div>
+        </div>
+        <div class="shr">
+          <select class="fsel" style="width:180px;padding:6px 9px;font-size:12px;" id="bg-filter" onchange="loadBudget()"><option value="all">All Groups</option><option value="TRANSIENT INITIATIVES">Transient</option><option value="GROUP INITIATIVES">Group</option><option value="OTHER INITIATIVES">Other</option><option value="CENTER OF EXCELLENCE PROGRAM COSTS">CoE</option></select>
+          <button class="btn btn-primary btn-sm" onclick="openModal('m-budget')">+ Add Line Item</button>
+        </div>
+        <div id="budget-list" style="margin-top:12px;"><div class="spin"></div></div>
+      </div>
+
+      <!-- ══ PARTNERSHIPS & PR ══ -->
+      <div class="page" id="page-partnerships">
+        <div class="ph"><div class="ph-ey">Awareness Building</div><div class="ph-title">Partnerships<br><em>& PR</em></div><div class="ph-desc">Media outreach, influencer collaborations, travel advisor activations, destination partnerships. Track coverage and reach.</div></div>
+        <div class="g4" style="margin-bottom:14px;">
+          <div class="kpi kc"><div class="kpi-l">Planned</div><div class="kpi-v" id="pk-planned">—</div></div>
+          <div class="kpi ks"><div class="kpi-l">Confirmed</div><div class="kpi-v" id="pk-confirmed">—</div></div>
+          <div class="kpi kf"><div class="kpi-l">Executed</div><div class="kpi-v" id="pk-executed">—</div></div>
+          <div class="kpi kn"><div class="kpi-l">Coverage Pieces</div><div class="kpi-v" id="pk-coverage">—</div></div>
+        </div>
+        <div class="shr">
+          <div style="display:flex;gap:7px;">
+            <select class="fsel" style="width:150px;padding:6px 9px;font-size:12px;" id="pf-stage" onchange="loadPartnerships()"><option value="all">All Stages</option><option value="planned">Planned</option><option value="confirmed">Confirmed</option><option value="executed">Executed</option><option value="declined">Declined</option></select>
+            <select class="fsel" style="width:150px;padding:6px 9px;font-size:12px;" id="pf-type" onchange="loadPartnerships()"><option value="all">All Types</option><option value="Media / Editorial">Media / Editorial</option><option value="Influencer">Influencer</option><option value="Travel Advisor">Travel Advisor</option><option value="Destination Partnership">Destination Partnership</option><option value="Luxury Real Estate">Luxury Real Estate</option></select>
+          </div>
+          <div style="display:flex;gap:7px;">
+            <button class="btn btn-ghost btn-sm" onclick="openModal('m-csv-import')">Import CSV</button>
+            <button class="btn btn-primary btn-sm" onclick="openModal('m-partnership')">+ Add</button>
+          </div>
+        </div>
+        <div id="part-list" style="margin-top:12px;"><div class="spin"></div></div>
+        <div id="part-empty" style="display:none;"><div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><div class="empty-t">No partnerships logged</div><div class="empty-d">Add media outreach, influencer deals, or advisor activations</div></div></div>
+      </div>
+
+      <!-- ══ CONTENT ══ -->
+      <div class="page" id="page-content">
+        <div class="ph"><div class="ph-ey">Visual & Storytelling Assets</div><div class="ph-title">Content<br><em>Production</em></div><div class="ph-desc">Video shoots, photography, blog content — tracked by status, deadline, and Dropbox location. Keep assets moving.</div></div>
+        <div class="g4" style="margin-bottom:14px;">
+          <div class="kpi kc"><div class="kpi-l">Planning</div><div class="kpi-v" id="cnk-plan">—</div></div>
+          <div class="kpi ks"><div class="kpi-l">In Production</div><div class="kpi-v" id="cnk-prod">—</div></div>
+          <div class="kpi kf"><div class="kpi-l">In Review</div><div class="kpi-v" id="cnk-rev">—</div></div>
+          <div class="kpi kn"><div class="kpi-l">Published</div><div class="kpi-v" id="cnk-pub">—</div></div>
+        </div>
+        <div class="shr">
+          <div style="display:flex;gap:7px;">
+            <select class="fsel" style="width:150px;padding:6px 9px;font-size:12px;" id="cnf-status" onchange="loadContent()"><option value="all">All Statuses</option><option value="planning">Planning</option><option value="shooting">Shooting</option><option value="editing">Editing</option><option value="review">In Review</option><option value="approved">Approved</option><option value="published">Published</option></select>
+            <select class="fsel" style="width:150px;padding:6px 9px;font-size:12px;" id="cnf-type" onchange="loadContent()"><option value="all">All Types</option><option value="Video">Video</option><option value="Photography">Photography</option><option value="Blog / Article">Blog / Article</option><option value="Social Media">Social Media</option></select>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('m-content')">+ Add Content</button>
+        </div>
+        <div id="content-list" style="margin-top:12px;"><div class="spin"></div></div>
+        <div id="content-empty" style="display:none;"><div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/></svg><div class="empty-t">No content logged</div><div class="empty-d">Add shoots, photography sessions, or articles</div></div></div>
+      </div>
+
+      <!-- ══ PROPERTY INITIATIVES ══ -->
+      <div class="page" id="page-property">
+        <div class="ph"><div class="ph-ey">F&B · Adventures · Spa · Events</div><div class="ph-title">Property<br><em>Initiatives</em></div><div class="ph-desc">Marketing support for F&B, Adventures, Spa, and experiential programming. Track asset readiness and guest participation.</div></div>
+        <div class="shr">
+          <div style="display:flex;gap:7px;">
+            <select class="fsel" style="width:150px;padding:6px 9px;font-size:12px;" id="pif-status" onchange="loadProperty()"><option value="all">All Statuses</option><option value="planned">Planned</option><option value="active">Active</option><option value="completed">Completed</option></select>
+            <select class="fsel" style="width:150px;padding:6px 9px;font-size:12px;" id="pif-cat" onchange="loadProperty()"><option value="all">All Categories</option><option value="F&B">F&B</option><option value="Adventures">Adventures</option><option value="Spa / Wellness">Spa / Wellness</option><option value="Events">Events</option></select>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('m-property')">+ Add Initiative</button>
+        </div>
+        <div id="prop-list" style="margin-top:12px;"><div class="spin"></div></div>
+        <div id="prop-empty" style="display:none;"><div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><div class="empty-t">No property initiatives</div><div class="empty-d">Add F&B, Adventures, Spa, or event campaigns</div></div></div>
+      </div>
+
+      <!-- ══ GUEST EXPERIENCE ══ -->
+      <div class="page" id="page-guest">
+        <div class="ph"><div class="ph-ey">Booking → Arrival → Departure</div><div class="ph-title">Guest<br><em>Experience</em></div><div class="ph-desc">Pre-arrival communications, Canary messaging results, AI chatbot performance, and journey touchpoints.</div></div>
+
+        <div class="alert sand" style="margin-bottom:16px;">
+          <div class="alert-icon">◈</div>
+          <div><div class="alert-title">Canary Messaging Active</div><div class="alert-body">Enter your Canary stats below to track messaging performance. Update weekly for accurate trend data.</div></div>
+        </div>
+
+        <!-- Canary Stats -->
+        <div class="shr" style="margin-bottom:10px;"><div class="slbl">Canary Messaging Performance</div><button class="btn btn-primary btn-sm" onclick="openModal('m-canary')">Update Stats</button></div>
+        <div class="canary-grid" id="canary-grid">
+          <div class="cstat"><div class="cstat-v" id="cn-total">412</div><div class="cstat-l">Total Messages</div></div>
+          <div class="cstat"><div class="cstat-v" id="cn-response">99.0%</div><div class="cstat-l">Response Rate</div></div>
+          <div class="cstat"><div class="cstat-v" id="cn-avg">0.3</div><div class="cstat-l">Avg Mins to Respond</div></div>
+          <div class="cstat"><div class="cstat-v" id="cn-frustration">0.9%</div><div class="cstat-l">Frustration Rate</div></div>
+          <div class="cstat"><div class="cstat-v" id="cn-guest-sent">219</div><div class="cstat-l">Guest Sent</div></div>
+          <div class="cstat"><div class="cstat-v" id="cn-hotel-sent">193</div><div class="cstat-l">Hotel Sent</div></div>
+          <div class="cstat"><div class="cstat-v" id="cn-ai-pct">70.5%</div><div class="cstat-l">AI Response %</div></div>
+          <div class="cstat"><div class="cstat-v" id="cn-auto-pct">28.5%</div><div class="cstat-l">Auto Response %</div></div>
+        </div>
+
+        <div class="divider"><div class="divider-line"></div><div class="divider-lbl">Guest Experience Initiatives</div><div class="divider-line"></div></div>
+        <div class="shr"><div class="slbl">Initiatives</div><button class="btn btn-primary btn-sm" onclick="openModal('m-guest')">+ Add Initiative</button></div>
+        <div id="guest-list" style="margin-top:10px;"><div class="spin"></div></div>
+      </div>
+
+      <!-- ══ RESIDENCES ══ -->
+      <div class="page" id="page-residences">
+        <div class="res-hero">
+          <div class="rh-ey">Strategic Project · Private Villas</div>
+          <div class="rh-t">Salterra<br><em>Residences</em></div>
+          <div class="rh-stats">
+            <div class="rh-s"><div class="rh-sl">Campaigns Planned</div><div class="rh-sv" id="rk-planned">—</div></div>
+            <div class="rh-s"><div class="rh-sl">Leads in Funnel</div><div class="rh-sv" id="rk-leads">—</div></div>
+            <div class="rh-s"><div class="rh-sl">Assets Produced</div><div class="rh-sv" id="rk-assets">—</div></div>
+            <div class="rh-s"><div class="rh-sl">Events Planned</div><div class="rh-sv" id="rk-events">—</div></div>
+          </div>
+        </div>
+        <div class="shr">
+          <div style="display:flex;gap:7px;">
+            <select class="fsel" style="width:160px;padding:6px 9px;font-size:12px;" id="rf-type" onchange="loadResidences()"><option value="all">All Types</option><option value="Campaign">Campaign</option><option value="Content Production">Content Production</option><option value="Digital Marketing">Digital Marketing</option><option value="Partnership / PR">Partnership / PR</option><option value="Pre-Sales / CRM">Pre-Sales / CRM</option><option value="Event">Event</option></select>
+            <select class="fsel" style="width:150px;padding:6px 9px;font-size:12px;" id="rf-status" onchange="loadResidences()"><option value="all">All Statuses</option><option value="planned">Planned</option><option value="active">Active</option><option value="complete">Complete</option></select>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('m-residence')">+ Add Initiative</button>
+        </div>
+        <div id="res-list" style="margin-top:12px;"><div class="spin"></div></div>
+        <div id="res-empty" style="display:none;"><div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M1 22V9l11-7 11 7v13"/></svg><div class="empty-t">No residences initiatives yet</div><div class="empty-d">Add campaigns, content, partnerships, and lead tracking</div></div></div>
+      </div>
+
+      <!-- ══ SOCIAL INSIGHTS ══ -->
+      <div class="page" id="page-social">
+        <div class="ph"><div class="ph-ey">Meta Business Suite</div><div class="ph-title">Social<br><em>Insights</em></div><div class="ph-desc">Instagram and Facebook performance pulled directly from Meta. Enter your Page Access Token to connect.</div></div>
+
+        <div id="meta-setup" style="display:none;">
+          <div class="meta-connect">
+            <div class="meta-connect-title">Connect Meta Business Suite</div>
+            <div class="meta-connect-desc">Enter your Meta Page Access Token to pull live Instagram and Facebook insights. Get this from Meta Business Suite → Settings → Page Access Tokens.</div>
+            <div style="max-width:420px;margin:0 auto 16px;">
+              <input class="fi" id="meta-token" placeholder="EAAxxxxx..." style="margin-bottom:10px;" />
+              <input class="fi" id="meta-page-id" placeholder="Facebook Page ID (e.g. 123456789)" style="margin-bottom:10px;" />
+              <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="connectMeta()">Connect Meta</button>
+            </div>
+            <div style="font-size:11px;color:rgba(255,255,255,.3);">Your token is stored locally and never sent to any server other than Meta's API.</div>
+          </div>
+        </div>
+
+        <div id="meta-dashboard" style="display:none;">
+          <div class="shr" style="margin-bottom:14px;">
+            <div class="slbl">Page: <span id="meta-page-name" style="color:var(--clay);">—</span></div>
+            <button class="btn btn-ghost btn-sm" onclick="disconnectMeta()">Disconnect</button>
+          </div>
+          <div class="meta-kpi-row" id="meta-kpis"></div>
+          <div class="g2" style="margin-bottom:14px;">
+            <div class="card"><div class="shr" style="margin-bottom:12px;"><div class="slbl">Recent Instagram Posts</div></div><div id="ig-posts"><div class="spin"></div></div></div>
+            <div class="card"><div class="shr" style="margin-bottom:12px;"><div class="slbl">Audience & Reach</div></div><div id="meta-audience"><div class="spin"></div></div></div>
+          </div>
+        </div>
+
+        <div id="meta-error" style="display:none;">
+          <div class="alert clay"><div class="alert-icon">⚠</div><div><div class="alert-title">Meta Connection Error</div><div class="alert-body" id="meta-error-msg">Could not connect to Meta API. Check your token and page ID.</div></div></div>
+          <button class="btn btn-ghost btn-sm" onclick="showMetaSetup()">Try Again</button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- ══ MODALS ══════════════════════════════════════════════════════ -->
+
+<!-- TASK -->
+<div class="mo" id="m-task"><div class="mc">
+  <div class="mh"><div class="mt" id="mt-task-title">Add Task</div><button class="mx" onclick="closeModal('m-task')">✕</button></div>
+  <div class="mb">
+    <input type="hidden" id="task-eid"/>
+    <div class="fg"><label class="fl">Task Title</label><input class="fi" id="t-title" placeholder="What needs to happen?"/></div>
+    <div class="fg"><label class="fl">Description / Context</label><textarea class="fta" id="t-desc" placeholder="Strategic context, stakeholders, dependencies..."></textarea></div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Priority</label><select class="fsel" id="t-pri"><option value="high">High</option><option value="medium" selected>Medium</option><option value="low">Low</option></select></div>
+      <div class="fg"><label class="fl">Section</label><select class="fsel" id="t-section"><option>Brand & Positioning</option><option>Campaigns</option><option>Budget</option><option>Partnerships & PR</option><option>Content</option><option>Property Initiatives</option><option>Guest Experience</option><option>Residences</option><option>Marriott</option><option>General</option></select></div>
+    </div>
+    <div class="fg"><label class="fl">Due Date</label><input class="fi" id="t-due" type="date"/></div>
+  </div>
+  <div class="mf"><button class="btn btn-ghost" onclick="closeModal('m-task')">Cancel</button><button class="btn btn-primary" onclick="saveTask()">Save Task</button></div>
+</div></div>
+
+<!-- CAMPAIGN -->
+<div class="mo" id="m-campaign"><div class="mc">
+  <div class="mh"><div class="mt" id="mt-camp-title">Add Campaign</div><button class="mx" onclick="closeModal('m-campaign')">✕</button></div>
+  <div class="mb">
+    <input type="hidden" id="camp-eid"/>
+    <div class="fg"><label class="fl">Campaign Name</label><input class="fi" id="c-name" placeholder="e.g. Summer at Salterra"/></div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Type</label><select class="fsel" id="c-type"><option>Marriott Package</option><option>Paid Social</option><option>Google Search & Display</option><option>Retargeting</option><option>SEO / Website</option><option>Email Campaign</option><option>Multi-channel</option></select></div>
+      <div class="fg"><label class="fl">Status</label><select class="fsel" id="c-status"><option value="planned">Planned</option><option value="upcoming">Upcoming</option><option value="active">Active</option><option value="complete">Complete</option></select></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Season / Period</label><input class="fi" id="c-season" placeholder="e.g. Summer · July–Aug"/></div>
+      <div class="fg"><label class="fl">Launch Date</label><input class="fi" id="c-launch" type="date"/></div>
+    </div>
+    <div class="fg"><label class="fl">Campaign Focus / Description</label><textarea class="fta" id="c-focus" placeholder="Target audience, offer, key messages..."></textarea></div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Budget ($)</label><input class="fi" id="c-budget" type="number" placeholder="0"/></div>
+      <div class="fg"><label class="fl">Asset Readiness %</label><input class="fi" id="c-assets" type="number" placeholder="0" min="0" max="100"/></div>
+    </div>
+    <div class="fg"><label class="fl">Channels (comma-separated)</label><input class="fi" id="c-channels" placeholder="Meta, Google, Email, YouTube..."/></div>
+    <div class="fg"><label class="fl">Performance Notes</label><textarea class="fta" id="c-notes" style="min-height:56px;" placeholder="CTR, impressions, bookings, engagement..."></textarea></div>
+  </div>
+  <div class="mf"><button class="btn btn-ghost" onclick="closeModal('m-campaign')">Cancel</button><button class="btn btn-primary" onclick="saveCampaign()">Save</button></div>
+</div></div>
+
+<!-- BUDGET -->
+<div class="mo" id="m-budget"><div class="mc">
+  <div class="mh"><div class="mt" id="mt-budget-title">Add Budget Line</div><button class="mx" onclick="closeModal('m-budget')">✕</button></div>
+  <div class="mb">
+    <input type="hidden" id="budget-eid"/>
+    <div class="fr">
+      <div class="fg"><label class="fl">Group</label><select class="fsel" id="b-group"><option>TRANSIENT INITIATIVES</option><option>GROUP INITIATIVES</option><option>OTHER INITIATIVES</option><option>CENTER OF EXCELLENCE PROGRAM COSTS</option></select></div>
+      <div class="fg"><label class="fl">Tactic Type</label><input class="fi" id="b-tactic-type" placeholder="e.g. M1M Programs, MDS, PLUS"/></div>
+    </div>
+    <div class="fg"><label class="fl">Tactic Name</label><input class="fi" id="b-name" placeholder="e.g. FMSP Consideration Always On"/></div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Allocated 2025 ($)</label><input class="fi" id="b-alloc25" type="number" placeholder="0"/></div>
+      <div class="fg"><label class="fl">Allocated 2026 ($)</label><input class="fi" id="b-alloc26" type="number" placeholder="0"/></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Spent YTD ($)</label><input class="fi" id="b-spent" type="number" placeholder="0"/></div>
+      <div class="fg"><label class="fl">Period</label><input class="fi" id="b-period" placeholder="e.g. Annual 2026, Q2"/></div>
+    </div>
+    <div class="fg"><label class="fl">Comments / Notes</label><textarea class="fta" id="b-notes" style="min-height:56px;" placeholder="Vendor, approval, strategy context..."></textarea></div>
+  </div>
+  <div class="mf"><button class="btn btn-ghost" onclick="closeModal('m-budget')">Cancel</button><button class="btn btn-primary" onclick="saveBudget()">Save</button></div>
+</div></div>
+
+<!-- PARTNERSHIP -->
+<div class="mo" id="m-partnership"><div class="mc">
+  <div class="mh"><div class="mt" id="mt-part-title">Add Partnership / PR</div><button class="mx" onclick="closeModal('m-partnership')">✕</button></div>
+  <div class="mb">
+    <input type="hidden" id="part-eid"/>
+    <div class="fr">
+      <div class="fg"><label class="fl">Publication / Partner</label><input class="fi" id="p-pub" placeholder="e.g. Condé Nast Traveler"/></div>
+      <div class="fg"><label class="fl">Type</label><select class="fsel" id="p-type"><option>Media / Editorial</option><option>Influencer</option><option>Travel Advisor</option><option>Destination Partnership</option><option>Luxury Real Estate</option></select></div>
+    </div>
+    <div class="fg"><label class="fl">Story Angle / Description</label><textarea class="fta" id="p-angle" placeholder="The specific story hook, deal terms, or partnership scope..."></textarea></div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Stage</label><select class="fsel" id="p-stage"><option value="planned">Planned</option><option value="confirmed">Confirmed</option><option value="executed">Executed</option><option value="declined">Declined</option></select></div>
+      <div class="fg"><label class="fl">Date</label><input class="fi" id="p-date" type="date"/></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Reach / Impressions</label><input class="fi" id="p-reach" placeholder="e.g. 2.5M impressions"/></div>
+      <div class="fg"><label class="fl">Coverage (articles/mentions)</label><input class="fi" id="p-coverage" type="number" placeholder="0"/></div>
+    </div>
+    <div class="fg"><label class="fl">Contact</label><input class="fi" id="p-contact" placeholder="Name, email, notes..."/></div>
+    <div class="fg"><label class="fl">Notes</label><textarea class="fta" id="p-notes" style="min-height:56px;" placeholder="Assets produced, follow-up actions..."></textarea></div>
+  </div>
+  <div class="mf"><button class="btn btn-ghost" onclick="closeModal('m-partnership')">Cancel</button><button class="btn btn-primary" onclick="savePartnership()">Save</button></div>
+</div></div>
+
+<!-- CSV IMPORT -->
+<div class="mo" id="m-csv-import"><div class="mc">
+  <div class="mh"><div class="mt">Import Coverage CSV</div><button class="mx" onclick="closeModal('m-csv-import')">✕</button></div>
+  <div class="mb">
+    <div class="alert sea" style="margin-bottom:14px;"><div class="alert-icon">ℹ</div><div><div class="alert-title">CSV Format</div><div class="alert-body">Paste CSV with columns: publication, type, stage, angle, reach, coverage, date, contact, notes</div></div></div>
+    <div class="fg"><label class="fl">Paste CSV Content</label><textarea class="fta" id="csv-input" style="min-height:160px;font-family:monospace;font-size:11px;" placeholder="publication,type,stage,angle,reach,coverage,date,contact,notes&#10;Condé Nast Traveler,Media / Editorial,planned,South Caicos undiscovered island story,,,2026-07-01,,Long-lead pitch"></textarea></div>
+  </div>
+  <div class="mf"><button class="btn btn-ghost" onclick="closeModal('m-csv-import')">Cancel</button><button class="btn btn-primary" onclick="importCSV()">Import</button></div>
+</div></div>
+
+<!-- CONTENT -->
+<div class="mo" id="m-content"><div class="mc">
+  <div class="mh"><div class="mt" id="mt-content-title">Add Content</div><button class="mx" onclick="closeModal('m-content')">✕</button></div>
+  <div class="mb">
+    <input type="hidden" id="content-eid"/>
+    <div class="fg"><label class="fl">Title / Description</label><input class="fi" id="cn-title" placeholder="e.g. Journey to Salterra — Lifestyle Video"/></div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Type</label><select class="fsel" id="cn-type"><option>Video</option><option>Photography</option><option>Blog / Article</option><option>Social Media</option></select></div>
+      <div class="fg"><label class="fl">Status</label><select class="fsel" id="cn-status"><option value="planning">Planning</option><option value="shooting">Shooting</option><option value="editing">Editing</option><option value="review">In Review</option><option value="approved">Approved</option><option value="published">Published</option></select></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Shoot / Due Date</label><input class="fi" id="cn-date" type="date"/></div>
+      <div class="fg"><label class="fl">Brand Guideline Match</label><select class="fsel" id="cn-brand"><option value="yes">Yes — On Brand</option><option value="review">Needs Review</option><option value="no">Off Brand</option></select></div>
+    </div>
+    <div class="fg"><label class="fl">Dropbox / Asset Folder Link</label><input class="fi" id="cn-link" placeholder="https://www.dropbox.com/sh/..."/></div>
+    <div class="fg"><label class="fl">Notes</label><textarea class="fta" id="cn-notes" style="min-height:64px;" placeholder="Internal vs external production, dependencies, approval status..."></textarea></div>
+  </div>
+  <div class="mf"><button class="btn btn-ghost" onclick="closeModal('m-content')">Cancel</button><button class="btn btn-primary" onclick="saveContent()">Save</button></div>
+</div></div>
+
+<!-- PROPERTY INITIATIVE -->
+<div class="mo" id="m-property"><div class="mc">
+  <div class="mh"><div class="mt" id="mt-prop-title">Add Property Initiative</div><button class="mx" onclick="closeModal('m-property')">✕</button></div>
+  <div class="mb">
+    <input type="hidden" id="prop-eid"/>
+    <div class="fg"><label class="fl">Initiative Name</label><input class="fi" id="pi-name" placeholder="e.g. Food & Wine Week, Reef Dive Package..."/></div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Category</label><select class="fsel" id="pi-cat"><option>F&B</option><option>Adventures</option><option>Spa / Wellness</option><option>Events</option></select></div>
+      <div class="fg"><label class="fl">Status</label><select class="fsel" id="pi-status"><option value="planned">Planned</option><option value="active">Active</option><option value="completed">Completed</option></select></div>
+    </div>
+    <div class="fg"><label class="fl">Description</label><textarea class="fta" id="pi-desc" placeholder="Offer details, target audience, campaign approach..."></textarea></div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Asset Readiness %</label><input class="fi" id="pi-assets" type="number" placeholder="0" min="0" max="100"/></div>
+      <div class="fg"><label class="fl">Start Date</label><input class="fi" id="pi-date" type="date"/></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Bookings / Sign-ups</label><input class="fi" id="pi-bookings" type="number" placeholder="0"/></div>
+      <div class="fg"><label class="fl">Revenue ($)</label><input class="fi" id="pi-revenue" type="number" placeholder="0"/></div>
+    </div>
+    <div class="fg"><label class="fl">Notes</label><textarea class="fta" id="pi-notes" style="min-height:56px;" placeholder="Signage, collateral, social content status..."></textarea></div>
+  </div>
+  <div class="mf"><button class="btn btn-ghost" onclick="closeModal('m-property')">Cancel</button><button class="btn btn-primary" onclick="saveProperty()">Save</button></div>
+</div></div>
+
+<!-- GUEST INITIATIVE -->
+<div class="mo" id="m-guest"><div class="mc">
+  <div class="mh"><div class="mt" id="mt-guest-title">Add Guest Experience Initiative</div><button class="mx" onclick="closeModal('m-guest')">✕</button></div>
+  <div class="mb">
+    <input type="hidden" id="guest-eid"/>
+    <div class="fg"><label class="fl">Initiative Name</label><input class="fi" id="ge-name" placeholder="e.g. Pre-Arrival Email Sequence, Welcome Guide..."/></div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Type</label><select class="fsel" id="ge-type"><option>Pre-Arrival Email</option><option>Welcome Guide</option><option>Upsell Campaign</option><option>Journey Touchpoint</option><option>AI Chatbot</option><option>Canary Sequence</option><option>Post-Stay</option><option>Other</option></select></div>
+      <div class="fg"><label class="fl">Status</label><select class="fsel" id="ge-status"><option value="planned">Planned</option><option value="active">Active</option><option value="complete">Complete</option></select></div>
+    </div>
+    <div class="fg"><label class="fl">Description / Notes</label><textarea class="fta" id="ge-notes" placeholder="Channel, timing, content, results..."></textarea></div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Engagement Metric</label><input class="fi" id="ge-metric" placeholder="e.g. 43.8% open rate"/></div>
+      <div class="fg"><label class="fl">Date</label><input class="fi" id="ge-date" type="date"/></div>
+    </div>
+  </div>
+  <div class="mf"><button class="btn btn-ghost" onclick="closeModal('m-guest')">Cancel</button><button class="btn btn-primary" onclick="saveGuest()">Save</button></div>
+</div></div>
+
+<!-- CANARY UPDATE -->
+<div class="mo" id="m-canary"><div class="mc">
+  <div class="mh"><div class="mt">Update Canary Stats</div><button class="mx" onclick="closeModal('m-canary')">✕</button></div>
+  <div class="mb">
+    <div class="fr"><div class="fg"><label class="fl">Total Messages</label><input class="fi" id="can-total" type="number" placeholder="412"/></div><div class="fg"><label class="fl">Response Rate %</label><input class="fi" id="can-resp" placeholder="99.0"/></div></div>
+    <div class="fr"><div class="fg"><label class="fl">Avg Mins to Respond</label><input class="fi" id="can-avg" placeholder="0.3"/></div><div class="fg"><label class="fl">Frustration Rate %</label><input class="fi" id="can-frust" placeholder="0.9"/></div></div>
+    <div class="fr"><div class="fg"><label class="fl">Guest Sent</label><input class="fi" id="can-guest" type="number" placeholder="219"/></div><div class="fg"><label class="fl">Hotel Sent</label><input class="fi" id="can-hotel" type="number" placeholder="193"/></div></div>
+    <div class="fr"><div class="fg"><label class="fl">AI Response %</label><input class="fi" id="can-ai" placeholder="70.5"/></div><div class="fg"><label class="fl">Auto Response %</label><input class="fi" id="can-auto" placeholder="28.5"/></div></div>
+  </div>
+  <div class="mf"><button class="btn btn-ghost" onclick="closeModal('m-canary')">Cancel</button><button class="btn btn-primary" onclick="saveCanary()">Save Stats</button></div>
+</div></div>
+
+<!-- RESIDENCE -->
+<div class="mo" id="m-residence"><div class="mc">
+  <div class="mh"><div class="mt" id="mt-res-title">Add Residences Initiative</div><button class="mx" onclick="closeModal('m-residence')">✕</button></div>
+  <div class="mb">
+    <input type="hidden" id="res-eid"/>
+    <div class="fg"><label class="fl">Initiative Name</label><input class="fi" id="ri-name" placeholder="e.g. Villas Teaser Campaign, Virtual Tour Production..."/></div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Type</label><select class="fsel" id="ri-type"><option>Campaign</option><option>Content Production</option><option>Digital Marketing</option><option>Partnership / PR</option><option>Pre-Sales / CRM</option><option>Event</option></select></div>
+      <div class="fg"><label class="fl">Status</label><select class="fsel" id="ri-status"><option value="planned">Planned</option><option value="active">Active</option><option value="complete">Complete</option></select></div>
+    </div>
+    <div class="fg"><label class="fl">Description</label><textarea class="fta" id="ri-desc" placeholder="Target audience, approach, USPs to highlight..."></textarea></div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Date</label><input class="fi" id="ri-date" type="date"/></div>
+      <div class="fg"><label class="fl">Budget ($)</label><input class="fi" id="ri-budget" type="number" placeholder="0"/></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Leads Generated</label><input class="fi" id="ri-leads" type="number" placeholder="0"/></div>
+      <div class="fg"><label class="fl">Assets Produced</label><input class="fi" id="ri-assets" type="number" placeholder="0"/></div>
+    </div>
+    <div class="fg"><label class="fl">Notes</label><textarea class="fta" id="ri-notes" style="min-height:56px;" placeholder="Channels, vendors, milestones..."></textarea></div>
+  </div>
+  <div class="mf"><button class="btn btn-ghost" onclick="closeModal('m-residence')">Cancel</button><button class="btn btn-primary" onclick="saveResidence()">Save</button></div>
+</div></div>
+
+<div id="toasts"></div>
+
+<script>
+// ══ CONFIG & AUTH ══════════════════════════════════════════════
+let SB = null;
+let USER = null;
+
+const SB_URL_KEY = 'sb_url_v2';
+const SB_KEY_KEY = 'sb_key_v2';
+
+function initSupabase() {
+  const url = localStorage.getItem(SB_URL_KEY);
+  const key = localStorage.getItem(SB_KEY_KEY);
+  if (url && key) {
+    SB = supabase.createClient(url, key);
+    document.getElementById('cfg-url').value = url;
+    document.getElementById('cfg-key').value = key;
+    return true;
+  }
+  return false;
+}
+
+function saveConfig() {
+  const url = document.getElementById('cfg-url').value.trim();
+  const key = document.getElementById('cfg-key').value.trim();
+  if (!url || !key) { toast('Enter both URL and key', 'err'); return; }
+  localStorage.setItem(SB_URL_KEY, url);
+  localStorage.setItem(SB_KEY_KEY, key);
+  SB = supabase.createClient(url, key);
+  toast('Configuration saved — sign in now', 'ok');
+}
+
+// Auth tabs
+function authTab(t) {
+  document.querySelectorAll('.auth-tab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.auth-form').forEach(f=>f.classList.remove('active'));
+  document.querySelector(`.auth-tab[onclick="authTab('${t}')"]`).classList.add('active');
+  document.getElementById('af-'+t).classList.add('active');
+}
+
+async function doLogin() {
+  if (!SB) { showErr('li-err','Configure Supabase first (expand the section below)'); return; }
+  const email = document.getElementById('li-email').value.trim();
+  const pass  = document.getElementById('li-pass').value;
+  if (!email||!pass) { showErr('li-err','Enter email and password'); return; }
+  const { data, error } = await SB.auth.signInWithPassword({ email, password: pass });
+  if (error) { showErr('li-err', error.message); return; }
+  USER = data.user;
+  enterApp();
+}
+
+async function doSignup() {
+  if (!SB) { showErr('su-err','Configure Supabase first'); return; }
+  const name  = document.getElementById('su-name').value.trim();
+  const email = document.getElementById('su-email').value.trim();
+  const pass  = document.getElementById('su-pass').value;
+  if (!name||!email||!pass) { showErr('su-err','Fill in all fields'); return; }
+  if (pass.length < 6) { showErr('su-err','Password must be at least 6 characters'); return; }
+  const { data, error } = await SB.auth.signUp({ email, password: pass, options: { data: { full_name: name } } });
+  if (error) { showErr('su-err', error.message); return; }
+  showErr('su-err','Account created! Check your email to confirm, then sign in.', 'ok');
+}
+
+async function doReset() {
+  if (!SB) { toast('Configure Supabase first', 'err'); return; }
+  const email = document.getElementById('li-email').value.trim();
+  if (!email) { showErr('li-err','Enter your email first'); return; }
+  const { error } = await SB.auth.resetPasswordForEmail(email);
+  if (error) { showErr('li-err', error.message); return; }
+  showErr('li-err','Password reset email sent!', 'ok');
+}
+
+async function doLogout() {
+  if (SB) await SB.auth.signOut();
+  USER = null;
+  document.getElementById('main-app').style.display = 'none';
+  document.getElementById('auth-wrap').style.display = 'flex';
+}
+
+function showErr(id, msg, type='err') {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.style.color = type === 'ok' ? 'var(--ok)' : 'var(--danger)';
+  el.style.display = 'block';
+}
+
+function enterApp() {
+  document.getElementById('auth-wrap').style.display = 'none';
+  document.getElementById('main-app').style.display = 'flex';
+  document.getElementById('sb-email-disp').textContent = USER?.email?.split('@')[0] || '—';
+  initApp();
+  checkMetaToken();
+}
+
+// Auto-restore session
+window.addEventListener('load', async () => {
+  const ok = initSupabase();
+  if (ok && SB) {
+    const { data } = await SB.auth.getSession();
+    if (data?.session) {
+      USER = data.session.user;
+      enterApp();
+    }
+  }
+});
+
+// ══ NAV ════════════════════════════════════════════════════════
+const PM = {
+  dashboard:    { title: 'Command Center', sub: '' },
+  tasks:        { title: 'Tasks', sub: '— Director Priorities' },
+  campaigns:    { title: 'Campaigns', sub: '— 2026 Calendar' },
+  budget:       { title: 'Budget', sub: '— 2026 Plan' },
+  partnerships: { title: 'Partnerships & PR', sub: '— Awareness Building' },
+  content:      { title: 'Content', sub: '— Production Tracker' },
+  property:     { title: 'Property Initiatives', sub: '— F&B · Adventures · Spa' },
+  guest:        { title: 'Guest Experience', sub: '— Canary & Journey' },
+  residences:   { title: 'Residences', sub: '— Private Villas' },
+  social:       { title: 'Social Insights', sub: '— Meta Business Suite' },
+};
+const ADD_MODALS = {
+  tasks:'m-task', campaigns:'m-campaign', budget:'m-budget',
+  partnerships:'m-partnership', content:'m-content',
+  property:'m-property', guest:'m-guest', residences:'m-residence',
+};
+
+let CURRENT_PAGE = 'dashboard';
+
+function nav(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id)?.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{ if(n.getAttribute('onclick')===`nav('${id}')`) n.classList.add('active'); });
+  const m = PM[id]||{title:id,sub:''};
+  document.getElementById('pg-title').textContent = m.title;
+  document.getElementById('pg-sub').textContent = m.sub;
+  CURRENT_PAGE = id;
+  document.querySelector('.page-scroll').scrollTo({top:0,behavior:'smooth'});
+}
+
+function openAdd() {
+  const m = ADD_MODALS[CURRENT_PAGE];
+  if (m) openModal(m);
+}
+
+// ══ INIT ═══════════════════════════════════════════════════════
+function initApp() {
+  loadDashboard();
+  loadTasks();
+  loadCampaigns();
+  loadBudget();
+  loadPartnerships();
+  loadContent();
+  loadProperty();
+  loadGuest();
+  loadResidences();
+}
+
+// ══ DB HELPERS ════════════════════════════════════════════════
+async function dbGet(table, filters={}) {
+  if (!SB) return { data:[], error:null };
+  let q = SB.from(table).select('*');
+  for (const [k,v] of Object.entries(filters)) {
+    if (v && v!=='all') q = q.eq(k,v);
+  }
+  return await q.order('created_at',{ascending:false});
+}
+async function dbIns(table, row) {
+  if (!SB) return { data:[{...row,id:'demo-'+Date.now()}], error:null };
+  return await SB.from(table).insert(row).select();
+}
+async function dbUpd(table, id, row) {
+  if (!SB) return { error:null };
+  return await SB.from(table).update(row).eq('id',id);
+}
+async function dbDel(table, id) {
+  if (!SB) return { error:null };
+  return await SB.from(table).delete().eq('id',id);
+}
+
+// ══ MODAL ══════════════════════════════════════════════════════
+function openModal(id, reset=true) {
+  if (reset) document.getElementById(id)?.querySelectorAll('input,textarea,select').forEach(el=>{ if(el.tagName==='SELECT') el.selectedIndex=0; else el.value=''; });
+  document.getElementById(id)?.classList.add('open');
+}
+function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
+document.querySelectorAll('.mo').forEach(o=>o.addEventListener('click',e=>{ if(e.target===o) o.classList.remove('open'); }));
+
+// ══ TOAST ══════════════════════════════════════════════════════
+function toast(msg, type='ok') {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(()=>el.remove(), 3000);
+}
+
+// ══ UTILS ══════════════════════════════════════════════════════
+function fmtDate(d) { if(!d) return '—'; try { return new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); } catch(e){return d;} }
+function fmtMoney(n) { if(!n&&n!==0) return '—'; return '$'+Number(n).toLocaleString(); }
+function pct(spent,alloc) { return alloc>0 ? Math.min(100,Math.round((spent/alloc)*100)) : 0; }
+function pfillClass(p) { return p>85?'pc':p>60?'pf':'ps'; }
+
+async function delRow(table, id, reloadFn) {
+  if (!confirm('Delete this item?')) return;
+  const {error} = await dbDel(table, id);
+  if (error) { toast('Error deleting','err'); return; }
+  toast('Deleted'); reloadFn(); loadDashboard();
+}
+
+// ══ DASHBOARD ═════════════════════════════════════════════════
+async function loadDashboard() {
+  const [tasks, camps, budget, parts, content] = await Promise.all([
+    dbGet('tasks'), dbGet('campaigns'), dbGet('budget_items'),
+    dbGet('partnerships'), dbGet('content_items')
+  ]);
+
+  const openTasks = (tasks.data||[]).filter(t=>t.status==='open').length;
+  const activeCamps = (camps.data||[]).filter(c=>c.status==='active').length;
+  const totalAlloc = (budget.data||[]).reduce((a,b)=>a+(b.allocated_2026||0),0);
+  const totalSpent = (budget.data||[]).reduce((a,b)=>a+(b.spent||0),0);
+  const budgetPct = totalAlloc>0 ? Math.round((totalSpent/totalAlloc)*100)+'%' : '0%';
+  const activeParts = (parts.data||[]).filter(p=>p.stage==='confirmed'||p.stage==='executing').length;
+  const inProdContent = (content.data||[]).filter(c=>c.status==='shooting'||c.status==='editing'||c.status==='review').length;
+
+  document.getElementById('d-camps').textContent = activeCamps;
+  document.getElementById('d-tasks').textContent = openTasks;
+  document.getElementById('d-budget').textContent = budgetPct;
+  document.getElementById('d-pr').textContent = activeParts;
+  document.getElementById('d-content').textContent = inProdContent;
+  document.getElementById('task-nb').textContent = openTasks;
+  document.getElementById('camp-nb').textContent = activeCamps;
+
+  // Health indicators
+  const allCamps = (camps.data||[]).length;
+  const onTrackCamps = (camps.data||[]).filter(c=>c.status==='active'||c.status==='complete').length;
+  const readyAssets = (camps.data||[]).filter(c=>(c.asset_readiness||0)>=80).length;
+  document.getElementById('d-health').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      ${healthRow('Campaigns On Track', allCamps>0?Math.round((onTrackCamps/allCamps)*100):0, '%')}
+      ${healthRow('Asset Readiness (≥80%)', allCamps>0?Math.round((readyAssets/allCamps)*100):0, '%')}
+      ${healthRow('Budget Utilization', totalAlloc>0?Math.round((totalSpent/totalAlloc)*100):0, '%')}
+      ${healthRow('Open Tasks', openTasks, ' open', true)}
+    </div>
+  `;
+
+  // Task list mini
+  const topTasks = (tasks.data||[]).filter(t=>t.status==='open').slice(0,5);
+  document.getElementById('d-task-list').innerHTML = topTasks.length ? topTasks.map(t=>`
+    <div style="padding:8px 0;border-bottom:1px solid var(--night-d);display:flex;align-items:center;gap:9px;">
+      <div class="tck ${t.status==='done'?'on':''}" onclick="toggleTask('${t.id}','${t.status}')"></div>
+      <div style="flex:1;min-width:0;font-size:12.5px;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.title}</div>
+      <span class="chip ${t.priority==='high'?'cc':t.priority==='medium'?'cw':'cs'}" style="font-size:9px;">${t.priority}</span>
+    </div>
+  `).join('') : '<div class="empty" style="padding:20px 0;"><div class="empty-t">No open tasks</div></div>';
+
+  // Active camps mini
+  const ac = (camps.data||[]).filter(c=>c.status==='active').slice(0,4);
+  document.getElementById('d-camp-list').innerHTML = ac.length ? ac.map(c=>`
+    <div style="padding:9px 0;border-bottom:1px solid var(--night-d);display:flex;align-items:center;gap:9px;">
+      <span class="sdot sok"></span>
+      <div style="flex:1;min-width:0;font-size:12.5px;font-weight:400;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.name}</div>
+      <span class="chip cn" style="font-size:9px;">${c.type||'Campaign'}</span>
+    </div>
+  `).join('') : '<div class="empty" style="padding:20px 0;"><div class="empty-t">No active campaigns</div></div>';
+
+  // Budget mini
+  const top5Budget = (budget.data||[]).slice(0,5);
+  document.getElementById('d-budget-list').innerHTML = top5Budget.length ? top5Budget.map(b=>{
+    const p = pct(b.spent||0, b.allocated_2026||0);
+    return `<div style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;">
+        <span style="color:var(--t1);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;">${b.tactic_name}</span>
+        <span style="color:var(--t3);flex-shrink:0;margin-left:8px;">${p}%</span>
+      </div>
+      <div class="pbar"><div class="pfill ${pfillClass(p)}" style="width:${p}%"></div></div>
+    </div>`;
+  }).join('') : '<div class="empty" style="padding:20px 0;"><div class="empty-t">No budget items</div></div>';
+}
+
+function healthRow(label, val, suffix, inverse=false) {
+  const color = inverse ? (val>10?'var(--danger)':val>5?'var(--warn)':'var(--ok)') : (val>=70?'var(--ok)':val>=40?'var(--warn)':'var(--danger)');
+  return `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--night-d);">
+    <span style="font-size:12.5px;color:var(--t2);font-weight:300;">${label}</span>
+    <span style="font-size:14px;font-weight:500;color:${color};">${val}${suffix}</span>
+  </div>`;
+}
+
+// ══ TASKS ══════════════════════════════════════════════════════
+async function loadTasks() {
+  const {data,error} = await dbGet('tasks');
+  if(error){toast('Error loading tasks','err');return;}
+  const fs = document.getElementById('tf-status').value;
+  const fp = document.getElementById('tf-pri').value;
+  let items = data||[];
+  if(fs!=='all') items=items.filter(t=>t.status===fs);
+  if(fp!=='all') items=items.filter(t=>t.priority===fp);
+  const h=items.filter(t=>t.priority==='high'), m=items.filter(t=>t.priority==='medium'), l=items.filter(t=>t.priority==='low');
+  document.getElementById('tl-high').innerHTML = h.map(renderTask).join('')||'<div style="font-size:12px;color:var(--t3);padding:7px 0;">None</div>';
+  document.getElementById('tl-med').innerHTML  = m.map(renderTask).join('')||'<div style="font-size:12px;color:var(--t3);padding:7px 0;">None</div>';
+  document.getElementById('tl-low').innerHTML  = l.map(renderTask).join('')||'<div style="font-size:12px;color:var(--t3);padding:7px 0;">None</div>';
+  document.getElementById('tasks-empty').style.display = items.length?'none':'block';
+  document.getElementById('task-nb').textContent = items.filter(t=>t.status==='open').length;
+}
+function renderTask(t) {
+  const pc = t.priority==='high'?'cc':t.priority==='medium'?'cw':'cs';
+  return `<div class="task ${t.status==='done'?'done':''}">
+    <div class="tck ${t.status==='done'?'on':''}" onclick="toggleTask('${t.id}','${t.status}')"></div>
+    <div class="tc">
+      <div class="tt">${t.title}</div>
+      ${t.description?`<div class="tm">${t.description}</div>`:''}
+      <div style="display:flex;gap:5px;margin-top:4px;flex-wrap:wrap;">
+        ${t.section?`<span class="chip cn" style="font-size:9px;">${t.section}</span>`:''}
+        ${t.due_date?`<span class="chip cs" style="font-size:9px;">Due ${fmtDate(t.due_date)}</span>`:''}
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;">
+      <span class="chip ${pc}" style="font-size:9px;">${t.priority}</span>
+      <div class="tact">
+        <button class="btn btn-ghost btn-xs btn-icon" onclick="editTask('${t.id}')">✎</button>
+        <button class="btn btn-danger btn-xs btn-icon" onclick="delRow('tasks','${t.id}',loadTasks)">✕</button>
+      </div>
+    </div>
+  </div>`;
+}
+async function toggleTask(id, cur) {
+  const ns = cur==='done'?'open':'done';
+  await dbUpd('tasks',id,{status:ns}); loadTasks(); loadDashboard();
+}
+async function saveTask() {
+  const eid = document.getElementById('task-eid').value;
+  const row = { title:document.getElementById('t-title').value.trim(), description:document.getElementById('t-desc').value.trim(), priority:document.getElementById('t-pri').value, section:document.getElementById('t-section').value, due_date:document.getElementById('t-due').value||null, status:'open' };
+  if(!row.title){toast('Enter a title','err');return;}
+  const {error} = eid ? await dbUpd('tasks',eid,row) : await dbIns('tasks',row);
+  if(error){toast('Error saving','err');return;}
+  toast(eid?'Task updated':'Task added'); closeModal('m-task'); loadTasks(); loadDashboard();
+}
+async function editTask(id) {
+  const {data}=await dbGet('tasks'); const t=(data||[]).find(r=>r.id===id); if(!t)return;
+  document.getElementById('task-eid').value=t.id; document.getElementById('t-title').value=t.title; document.getElementById('t-desc').value=t.description||''; document.getElementById('t-pri').value=t.priority; document.getElementById('t-section').value=t.section||'General'; document.getElementById('t-due').value=t.due_date||'';
+  document.getElementById('mt-task-title').textContent='Edit Task'; openModal('m-task',false);
+}
+
+// ══ CAMPAIGNS ══════════════════════════════════════════════════
+async function loadCampaigns() {
+  const {data,error}=await dbGet('campaigns'); if(error){toast('Error loading','err');return;}
+  const fs=document.getElementById('cf-status').value;
+  let items=data||[]; if(fs!=='all') items=items.filter(c=>c.status===fs);
+  const counts={active:0,upcoming:0,planned:0,complete:0};
+  (data||[]).forEach(c=>{if(counts[c.status]!==undefined)counts[c.status]++;});
+  document.getElementById('ck-active').textContent=counts.active;
+  document.getElementById('ck-upcoming').textContent=counts.upcoming;
+  document.getElementById('ck-planned').textContent=counts.planned;
+  document.getElementById('ck-done').textContent=counts.complete;
+  const el=document.getElementById('camp-list'),emp=document.getElementById('camp-empty');
+  if(!items.length){el.innerHTML='';emp.style.display='block';return;} emp.style.display='none';
+  el.innerHTML=items.map(renderCampaign).join('');
+  document.getElementById('camp-nb').textContent=counts.active;
+}
+function renderCampaign(c) {
+  const ch=(Array.isArray(c.channels)?c.channels:(c.channels||'').split(',').filter(Boolean));
+  const sl={active:'Active Now',upcoming:'Upcoming',planned:'Planned',complete:'Complete'};
+  const ap=c.asset_readiness||0;
+  return `<div class="ci s-${c.status}">
+    <div><span class="ci-season ${c.status}">${sl[c.status]||c.status}</span><div style="font-size:10px;color:var(--t3);margin-top:2px;">${c.season||''}</div><div style="font-size:10px;color:var(--t3);margin-top:1px;">${c.type||''}</div></div>
+    <div>
+      <div class="ci-name">${c.name}</div>
+      ${c.focus?`<div class="ci-focus">${c.focus}</div>`:''}
+      ${c.launch_date?`<div style="font-size:11px;color:var(--sea);font-style:italic;margin-top:2px;">Launch: ${fmtDate(c.launch_date)}</div>`:''}
+      ${c.budget?`<div style="font-size:11px;color:var(--t3);margin-top:2px;">Budget: ${fmtMoney(c.budget)}</div>`:''}
+      <div style="margin-top:6px;"><div style="font-size:9px;color:var(--t3);margin-bottom:2px;">Asset Readiness: ${ap}%</div><div class="pbar" style="width:140px;"><div class="pfill ${pfillClass(ap)}" style="width:${ap}%"></div></div></div>
+      <div class="ci-act"><button class="btn btn-ghost btn-xs" onclick="editCampaign('${c.id}')">Edit</button><button class="btn btn-danger btn-xs" onclick="delRow('campaigns','${c.id}',loadCampaigns)">Delete</button></div>
+    </div>
+    <div class="ci-chips">${ch.map(x=>`<span class="chip cn" style="font-size:9px;">${x.trim()}</span>`).join('')}</div>
+  </div>`;
+}
+async function saveCampaign() {
+  const eid=document.getElementById('camp-eid').value;
+  const ch=document.getElementById('c-channels').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const row={name:document.getElementById('c-name').value.trim(),type:document.getElementById('c-type').value,status:document.getElementById('c-status').value,season:document.getElementById('c-season').value.trim(),launch_date:document.getElementById('c-launch').value||null,focus:document.getElementById('c-focus').value.trim(),budget:parseFloat(document.getElementById('c-budget').value)||null,asset_readiness:parseInt(document.getElementById('c-assets').value)||0,channels:ch,notes:document.getElementById('c-notes').value.trim()};
+  if(!row.name){toast('Enter campaign name','err');return;}
+  const {error}=eid?await dbUpd('campaigns',eid,row):await dbIns('campaigns',row);
+  if(error){toast('Error saving','err');return;}
+  toast(eid?'Updated':'Campaign added'); closeModal('m-campaign'); loadCampaigns(); loadDashboard();
+}
+async function editCampaign(id) {
+  const {data}=await dbGet('campaigns'); const c=(data||[]).find(r=>r.id===id); if(!c)return;
+  document.getElementById('camp-eid').value=c.id; document.getElementById('c-name').value=c.name; document.getElementById('c-type').value=c.type||'Paid Social'; document.getElementById('c-status').value=c.status; document.getElementById('c-season').value=c.season||''; document.getElementById('c-launch').value=c.launch_date||''; document.getElementById('c-focus').value=c.focus||''; document.getElementById('c-budget').value=c.budget||''; document.getElementById('c-assets').value=c.asset_readiness||0; document.getElementById('c-channels').value=Array.isArray(c.channels)?c.channels.join(', '):(c.channels||''); document.getElementById('c-notes').value=c.notes||'';
+  document.getElementById('mt-camp-title').textContent='Edit Campaign'; openModal('m-campaign',false);
+}
+
+// ══ BUDGET ══════════════════════════════════════════════════════
+async function loadBudget() {
+  const {data,error}=await dbGet('budget_items'); if(error){toast('Error loading','err');return;}
+  const fg=document.getElementById('bg-filter').value;
+  let items=data||[]; if(fg!=='all') items=items.filter(b=>b.budget_group===fg);
+  const totalAlloc=(data||[]).reduce((a,b)=>a+(b.allocated_2026||0),0);
+  const totalSpent=(data||[]).reduce((a,b)=>a+(b.spent||0),0);
+  document.getElementById('bk-alloc').textContent=fmtMoney(totalAlloc);
+  document.getElementById('bk-spent').textContent=fmtMoney(totalSpent);
+  document.getElementById('bk-rem').textContent=fmtMoney(totalAlloc-totalSpent);
+  // Group by budget_group
+  const groups={};
+  items.forEach(b=>{const g=b.budget_group||'Other';if(!groups[g])groups[g]=[];groups[g].push(b);});
+  document.getElementById('budget-list').innerHTML = Object.entries(groups).map(([grp,rows])=>`
+    <div style="margin-bottom:18px;">
+      <div style="font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--t3);margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--night-b);">${grp}</div>
+      ${rows.map(b=>{const p=pct(b.spent||0,b.allocated_2026||0); return `
+        <div class="bl">
+          <div class="bl-hd">
+            <div><div class="bl-group">${b.tactic_type||''}</div><div class="bl-name">${b.tactic_name}</div></div>
+            <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;">
+              <div style="text-align:right;"><div class="bl-amounts">${fmtMoney(b.spent||0)} of ${fmtMoney(b.allocated_2026||0)}</div><div style="font-size:9px;color:var(--t3);">2025: ${fmtMoney(b.allocated_2025||0)}</div></div>
+              <span class="chip ${p>85?'cc':p>60?'cf':'cs'}" style="font-size:9px;">${p}%</span>
+              <button class="btn btn-ghost btn-xs btn-icon" onclick="editBudget('${b.id}')">✎</button>
+              <button class="btn btn-danger btn-xs btn-icon" onclick="delRow('budget_items','${b.id}',loadBudget)">✕</button>
+            </div>
+          </div>
+          <div class="pbar"><div class="pfill ${pfillClass(p)}" style="width:${p}%"></div></div>
+          ${b.notes?`<div class="bl-sub">${b.notes}</div>`:''}
+        </div>
+      `}).join('')}
+    </div>
+  `).join('') || '<div class="empty"><div class="empty-t">No budget items</div></div>';
+}
+async function saveBudget() {
+  const eid=document.getElementById('budget-eid').value;
+  const row={budget_group:document.getElementById('b-group').value,tactic_type:document.getElementById('b-tactic-type').value.trim(),tactic_name:document.getElementById('b-name').value.trim(),allocated_2025:parseFloat(document.getElementById('b-alloc25').value)||0,allocated_2026:parseFloat(document.getElementById('b-alloc26').value)||0,spent:parseFloat(document.getElementById('b-spent').value)||0,period:document.getElementById('b-period').value.trim(),notes:document.getElementById('b-notes').value.trim()};
+  if(!row.tactic_name){toast('Enter tactic name','err');return;}
+  const {error}=eid?await dbUpd('budget_items',eid,row):await dbIns('budget_items',row);
+  if(error){toast('Error saving','err');return;}
+  toast(eid?'Updated':'Added'); closeModal('m-budget'); loadBudget(); loadDashboard();
+}
+async function editBudget(id) {
+  const {data}=await dbGet('budget_items'); const b=(data||[]).find(r=>r.id===id); if(!b)return;
+  document.getElementById('budget-eid').value=b.id; document.getElementById('b-group').value=b.budget_group||'TRANSIENT INITIATIVES'; document.getElementById('b-tactic-type').value=b.tactic_type||''; document.getElementById('b-name').value=b.tactic_name; document.getElementById('b-alloc25').value=b.allocated_2025||0; document.getElementById('b-alloc26').value=b.allocated_2026||0; document.getElementById('b-spent').value=b.spent||0; document.getElementById('b-period').value=b.period||''; document.getElementById('b-notes').value=b.notes||'';
+  document.getElementById('mt-budget-title').textContent='Edit Budget Line'; openModal('m-budget',false);
+}
+
+// ══ PARTNERSHIPS ════════════════════════════════════════════════
+async function loadPartnerships() {
+  const {data,error}=await dbGet('partnerships'); if(error){toast('Error loading','err');return;}
+  const fs=document.getElementById('pf-stage').value, ft=document.getElementById('pf-type').value;
+  let items=data||[];
+  if(fs!=='all') items=items.filter(p=>p.stage===fs);
+  if(ft!=='all') items=items.filter(p=>p.type===ft);
+  const counts={planned:0,confirmed:0,executed:0,declined:0};
+  (data||[]).forEach(p=>{if(counts[p.stage]!==undefined)counts[p.stage]++;});
+  const totalCoverage=(data||[]).reduce((a,b)=>a+(b.coverage||0),0);
+  document.getElementById('pk-planned').textContent=counts.planned;
+  document.getElementById('pk-confirmed').textContent=counts.confirmed;
+  document.getElementById('pk-executed').textContent=counts.executed;
+  document.getElementById('pk-coverage').textContent=totalCoverage;
+  const el=document.getElementById('part-list'),emp=document.getElementById('part-empty');
+  if(!items.length){el.innerHTML='';emp.style.display='block';return;} emp.style.display='none';
+  el.innerHTML=items.map(p=>`
+    <div class="part-item">
+      <div class="part-stage ${p.stage}">${p.stage}</div>
+      <div class="part-pub">${p.publication}</div>
+      <div><div class="part-desc">${p.angle||''}</div>${p.contact?`<div style="font-size:10px;color:var(--t3);margin-top:2px;">${p.contact}</div>`:''}</div>
+      <div class="part-reach">${p.reach||'—'}<div style="font-size:9px;color:var(--t3);">${p.coverage?p.coverage+' pieces':''}</div></div>
+      <div class="part-act">
+        <button class="btn btn-ghost btn-xs btn-icon" onclick="editPartnership('${p.id}')">✎</button>
+        <button class="btn btn-danger btn-xs btn-icon" onclick="delRow('partnerships','${p.id}',loadPartnerships)">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+async function savePartnership() {
+  const eid=document.getElementById('part-eid').value;
+  const row={publication:document.getElementById('p-pub').value.trim(),type:document.getElementById('p-type').value,angle:document.getElementById('p-angle').value.trim(),stage:document.getElementById('p-stage').value,date:document.getElementById('p-date').value||null,reach:document.getElementById('p-reach').value.trim(),coverage:parseInt(document.getElementById('p-coverage').value)||0,contact:document.getElementById('p-contact').value.trim(),notes:document.getElementById('p-notes').value.trim()};
+  if(!row.publication){toast('Enter publication/partner name','err');return;}
+  const {error}=eid?await dbUpd('partnerships',eid,row):await dbIns('partnerships',row);
+  if(error){toast('Error saving','err');return;}
+  toast(eid?'Updated':'Added'); closeModal('m-partnership'); loadPartnerships(); loadDashboard();
+}
+async function editPartnership(id) {
+  const {data}=await dbGet('partnerships'); const p=(data||[]).find(r=>r.id===id); if(!p)return;
+  document.getElementById('part-eid').value=p.id; document.getElementById('p-pub').value=p.publication; document.getElementById('p-type').value=p.type||'Media / Editorial'; document.getElementById('p-angle').value=p.angle||''; document.getElementById('p-stage').value=p.stage; document.getElementById('p-date').value=p.date||''; document.getElementById('p-reach').value=p.reach||''; document.getElementById('p-coverage').value=p.coverage||0; document.getElementById('p-contact').value=p.contact||''; document.getElementById('p-notes').value=p.notes||'';
+  document.getElementById('mt-part-title').textContent='Edit Partnership'; openModal('m-partnership',false);
+}
+
+async function importCSV() {
+  const raw=document.getElementById('csv-input').value.trim(); if(!raw){toast('Paste CSV first','err');return;}
+  const lines=raw.split('\n').filter(l=>l.trim()); const headers=lines[0].split(',').map(h=>h.trim().toLowerCase());
+  const rows=lines.slice(1);
+  let count=0;
+  for(const line of rows) {
+    const vals=line.split(',').map(v=>v.trim().replace(/^"|"$/g,''));
+    const obj={};
+    headers.forEach((h,i)=>{obj[h]=vals[i]||'';});
+    if(!obj.publication) continue;
+    await dbIns('partnerships',{publication:obj.publication,type:obj.type||'Media / Editorial',stage:obj.stage||'planned',angle:obj.angle||'',reach:obj.reach||'',coverage:parseInt(obj.coverage)||0,date:obj.date||null,contact:obj.contact||'',notes:obj.notes||''});
+    count++;
+  }
+  toast(`Imported ${count} rows`,'ok'); closeModal('m-csv-import'); loadPartnerships();
+}
+
+// ══ CONTENT ════════════════════════════════════════════════════
+async function loadContent() {
+  const {data,error}=await dbGet('content_items'); if(error){toast('Error loading','err');return;}
+  const fs=document.getElementById('cnf-status').value, ft=document.getElementById('cnf-type').value;
+  let items=data||[];
+  if(fs!=='all') items=items.filter(c=>c.status===fs);
+  if(ft!=='all') items=items.filter(c=>c.type===ft);
+  const counts={planning:0,shooting:0,editing:0,review:0,approved:0,published:0};
+  (data||[]).forEach(c=>{if(counts[c.status]!==undefined)counts[c.status]++;});
+  document.getElementById('cnk-plan').textContent=counts.planning;
+  document.getElementById('cnk-prod').textContent=counts.shooting+counts.editing;
+  document.getElementById('cnk-rev').textContent=counts.review;
+  document.getElementById('cnk-pub').textContent=counts.published;
+  const el=document.getElementById('content-list'),emp=document.getElementById('content-empty');
+  if(!items.length){el.innerHTML='';emp.style.display='block';return;} emp.style.display='none';
+  const sMap={planning:'cw',shooting:'cc',editing:'cf',review:'cs',approved:'cok',published:'cn'};
+  el.innerHTML=items.map(c=>`
+    <div class="cont-item">
+      <div class="cont-hd">
+        <div>
+          <div class="cont-title">${c.title}</div>
+          <div class="cont-meta">${c.type||''} ${c.date?'· Due '+fmtDate(c.date):''}${c.brand_match==='review'?' · ⚠ Brand Review Needed':c.brand_match==='no'?' · ✕ Off Brand':''}</div>
+          ${c.dropbox_link?`<a href="${c.dropbox_link}" target="_blank" class="cont-link">📁 Open Dropbox Folder ↗</a>`:''}
+          ${c.notes?`<div style="font-size:11.5px;color:var(--t2);margin-top:5px;font-weight:300;">${c.notes}</div>`:''}
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
+          <span class="chip ${sMap[c.status]||'cn'}" style="font-size:9px;">${c.status}</span>
+          <span class="chip cn" style="font-size:9px;">${c.type||''}</span>
+          <div class="cont-act">
+            <button class="btn btn-ghost btn-xs btn-icon" onclick="editContent('${c.id}')">✎</button>
+            <button class="btn btn-danger btn-xs btn-icon" onclick="delRow('content_items','${c.id}',loadContent)">✕</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+async function saveContent() {
+  const eid=document.getElementById('content-eid').value;
+  const row={title:document.getElementById('cn-title').value.trim(),type:document.getElementById('cn-type').value,status:document.getElementById('cn-status').value,date:document.getElementById('cn-date').value||null,brand_match:document.getElementById('cn-brand').value,dropbox_link:document.getElementById('cn-link').value.trim(),notes:document.getElementById('cn-notes').value.trim()};
+  if(!row.title){toast('Enter a title','err');return;}
+  const {error}=eid?await dbUpd('content_items',eid,row):await dbIns('content_items',row);
+  if(error){toast('Error saving','err');return;}
+  toast(eid?'Updated':'Content added'); closeModal('m-content'); loadContent(); loadDashboard();
+}
+async function editContent(id) {
+  const {data}=await dbGet('content_items'); const c=(data||[]).find(r=>r.id===id); if(!c)return;
+  document.getElementById('content-eid').value=c.id; document.getElementById('cn-title').value=c.title; document.getElementById('cn-type').value=c.type||'Video'; document.getElementById('cn-status').value=c.status; document.getElementById('cn-date').value=c.date||''; document.getElementById('cn-brand').value=c.brand_match||'yes'; document.getElementById('cn-link').value=c.dropbox_link||''; document.getElementById('cn-notes').value=c.notes||'';
+  document.getElementById('mt-content-title').textContent='Edit Content'; openModal('m-content',false);
+}
+
+// ══ PROPERTY ════════════════════════════════════════════════════
+async function loadProperty() {
+  const {data,error}=await dbGet('property_initiatives'); if(error){toast('Error loading','err');return;}
+  const fs=document.getElementById('pif-status').value, fc=document.getElementById('pif-cat').value;
+  let items=data||[];
+  if(fs!=='all') items=items.filter(p=>p.status===fs);
+  if(fc!=='all') items=items.filter(p=>p.category===fc);
+  const el=document.getElementById('prop-list'),emp=document.getElementById('prop-empty');
+  if(!items.length){el.innerHTML='';emp.style.display='block';return;} emp.style.display='none';
+  el.innerHTML=items.map(p=>{const ap=p.asset_readiness||0; return `
+    <div class="prop-item">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+        <div style="flex:1;min-width:0;">
+          <div class="prop-cat">${p.category}</div>
+          <div class="prop-name">${p.name}</div>
+          ${p.description?`<div style="font-size:12px;color:var(--t2);margin-top:3px;font-weight:300;">${p.description}</div>`:''}
+          <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;">
+            ${p.bookings?`<span class="chip cs" style="font-size:9px;">📅 ${p.bookings} bookings</span>`:''}
+            ${p.revenue?`<span class="chip cok" style="font-size:9px;">💰 ${fmtMoney(p.revenue)}</span>`:''}
+            ${p.date?`<span class="chip cn" style="font-size:9px;">${fmtDate(p.date)}</span>`:''}
+          </div>
+          <div style="margin-top:7px;"><div style="font-size:9px;color:var(--t3);margin-bottom:2px;">Asset Readiness: ${ap}%</div><div class="pbar" style="width:150px;"><div class="pfill ${pfillClass(ap)}" style="width:${ap}%"></div></div></div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0;">
+          <span class="chip ${p.status==='active'?'cc':p.status==='completed'?'cok':'cn'}" style="font-size:9px;">${p.status}</span>
+          <div style="display:flex;gap:4px;margin-top:4px;">
+            <button class="btn btn-ghost btn-xs btn-icon" onclick="editProperty('${p.id}')">✎</button>
+            <button class="btn btn-danger btn-xs btn-icon" onclick="delRow('property_initiatives','${p.id}',loadProperty)">✕</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `}).join('');
+}
+async function saveProperty() {
+  const eid=document.getElementById('prop-eid').value;
+  const row={name:document.getElementById('pi-name').value.trim(),category:document.getElementById('pi-cat').value,status:document.getElementById('pi-status').value,description:document.getElementById('pi-desc').value.trim(),asset_readiness:parseInt(document.getElementById('pi-assets').value)||0,date:document.getElementById('pi-date').value||null,bookings:parseInt(document.getElementById('pi-bookings').value)||0,revenue:parseFloat(document.getElementById('pi-revenue').value)||0,notes:document.getElementById('pi-notes').value.trim()};
+  if(!row.name){toast('Enter initiative name','err');return;}
+  const {error}=eid?await dbUpd('property_initiatives',eid,row):await dbIns('property_initiatives',row);
+  if(error){toast('Error saving','err');return;}
+  toast(eid?'Updated':'Added'); closeModal('m-property'); loadProperty(); loadDashboard();
+}
+async function editProperty(id) {
+  const {data}=await dbGet('property_initiatives'); const p=(data||[]).find(r=>r.id===id); if(!p)return;
+  document.getElementById('prop-eid').value=p.id; document.getElementById('pi-name').value=p.name; document.getElementById('pi-cat').value=p.category||'F&B'; document.getElementById('pi-status').value=p.status; document.getElementById('pi-desc').value=p.description||''; document.getElementById('pi-assets').value=p.asset_readiness||0; document.getElementById('pi-date').value=p.date||''; document.getElementById('pi-bookings').value=p.bookings||0; document.getElementById('pi-revenue').value=p.revenue||0; document.getElementById('pi-notes').value=p.notes||'';
+  document.getElementById('mt-prop-title').textContent='Edit Initiative'; openModal('m-property',false);
+}
+
+// ══ GUEST EXPERIENCE ════════════════════════════════════════════
+async function loadGuest() {
+  const {data}=await dbGet('guest_initiatives');
+  const el=document.getElementById('guest-list');
+  const items=data||[];
+  el.innerHTML=items.length ? items.map(g=>`
+    <div class="prop-item">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+        <div style="flex:1;">
+          <div style="font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--clay);margin-bottom:3px;">${g.type||''}</div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:400;color:var(--t1);">${g.name}</div>
+          ${g.notes?`<div style="font-size:12px;color:var(--t2);margin-top:3px;font-weight:300;">${g.notes}</div>`:''}
+          ${g.metric?`<div style="margin-top:5px;"><span class="chip cok" style="font-size:9px;">${g.metric}</span></div>`:''}
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;">
+          <span class="chip ${g.status==='active'?'cc':g.status==='complete'?'cok':'cn'}" style="font-size:9px;">${g.status}</span>
+          <div style="display:flex;gap:4px;"><button class="btn btn-ghost btn-xs btn-icon" onclick="editGuest('${g.id}')">✎</button><button class="btn btn-danger btn-xs btn-icon" onclick="delRow('guest_initiatives','${g.id}',loadGuest)">✕</button></div>
+        </div>
+      </div>
+    </div>
+  `).join('') : '<div class="empty" style="padding:24px 0;"><div class="empty-t">No guest initiatives yet</div></div>';
+}
+async function saveGuest() {
+  const eid=document.getElementById('guest-eid').value;
+  const row={name:document.getElementById('ge-name').value.trim(),type:document.getElementById('ge-type').value,status:document.getElementById('ge-status').value,notes:document.getElementById('ge-notes').value.trim(),metric:document.getElementById('ge-metric').value.trim(),date:document.getElementById('ge-date').value||null};
+  if(!row.name){toast('Enter initiative name','err');return;}
+  const {error}=eid?await dbUpd('guest_initiatives',eid,row):await dbIns('guest_initiatives',row);
+  if(error){toast('Error saving','err');return;}
+  toast(eid?'Updated':'Added'); closeModal('m-guest'); loadGuest();
+}
+async function editGuest(id) {
+  const {data}=await dbGet('guest_initiatives'); const g=(data||[]).find(r=>r.id===id); if(!g)return;
+  document.getElementById('guest-eid').value=g.id; document.getElementById('ge-name').value=g.name; document.getElementById('ge-type').value=g.type||'Pre-Arrival Email'; document.getElementById('ge-status').value=g.status; document.getElementById('ge-notes').value=g.notes||''; document.getElementById('ge-metric').value=g.metric||''; document.getElementById('ge-date').value=g.date||'';
+  document.getElementById('mt-guest-title').textContent='Edit Initiative'; openModal('m-guest',false);
+}
+
+// ══ CANARY STATS ════════════════════════════════════════════════
+async function saveCanary() {
+  const vals={total_messages:document.getElementById('can-total').value,response_rate:document.getElementById('can-resp').value,avg_minutes:document.getElementById('can-avg').value,frustration_rate:document.getElementById('can-frust').value,guest_sent:document.getElementById('can-guest').value,hotel_sent:document.getElementById('can-hotel').value,ai_pct:document.getElementById('can-ai').value,auto_pct:document.getElementById('can-auto').value};
+  localStorage.setItem('canary_stats', JSON.stringify(vals));
+  applyCanaryStats(vals);
+  toast('Canary stats updated'); closeModal('m-canary');
+}
+function applyCanaryStats(v) {
+  if(!v) return;
+  document.getElementById('cn-total').textContent=v.total_messages||'—';
+  document.getElementById('cn-response').textContent=(v.response_rate||'—')+'%';
+  document.getElementById('cn-avg').textContent=v.avg_minutes||'—';
+  document.getElementById('cn-frustration').textContent=(v.frustration_rate||'—')+'%';
+  document.getElementById('cn-guest-sent').textContent=v.guest_sent||'—';
+  document.getElementById('cn-hotel-sent').textContent=v.hotel_sent||'—';
+  document.getElementById('cn-ai-pct').textContent=(v.ai_pct||'—')+'%';
+  document.getElementById('cn-auto-pct').textContent=(v.auto_pct||'—')+'%';
+}
+function loadCanaryStats() {
+  const s=localStorage.getItem('canary_stats');
+  if(s) try { applyCanaryStats(JSON.parse(s)); } catch(e){}
+}
+
+// ══ RESIDENCES ══════════════════════════════════════════════════
+async function loadResidences() {
+  const {data,error}=await dbGet('residence_initiatives'); if(error){toast('Error loading','err');return;}
+  const ft=document.getElementById('rf-type').value, fs=document.getElementById('rf-status').value;
+  let items=data||[];
+  if(ft!=='all') items=items.filter(r=>r.type===ft);
+  if(fs!=='all') items=items.filter(r=>r.status===fs);
+  const totalLeads=(data||[]).reduce((a,b)=>a+(b.leads||0),0);
+  const totalAssets=(data||[]).reduce((a,b)=>a+(b.assets_produced||0),0);
+  const events=(data||[]).filter(r=>r.type==='Event').length;
+  document.getElementById('rk-planned').textContent=(data||[]).filter(r=>r.type==='Campaign').length;
+  document.getElementById('rk-leads').textContent=totalLeads;
+  document.getElementById('rk-assets').textContent=totalAssets;
+  document.getElementById('rk-events').textContent=events;
+  const el=document.getElementById('res-list'),emp=document.getElementById('res-empty');
+  if(!items.length){el.innerHTML='';emp.style.display='block';return;} emp.style.display='none';
+  el.innerHTML=items.map(r=>`
+    <div class="prop-item">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--clay);margin-bottom:3px;">${r.type||''}</div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:400;color:var(--t1);">${r.name}</div>
+          ${r.description?`<div style="font-size:12px;color:var(--t2);margin-top:3px;font-weight:300;">${r.description}</div>`:''}
+          <div style="display:flex;gap:6px;margin-top:5px;flex-wrap:wrap;">
+            ${r.leads?`<span class="chip cs" style="font-size:9px;">👤 ${r.leads} leads</span>`:''}
+            ${r.assets_produced?`<span class="chip cok" style="font-size:9px;">📸 ${r.assets_produced} assets</span>`:''}
+            ${r.budget?`<span class="chip cn" style="font-size:9px;">${fmtMoney(r.budget)}</span>`:''}
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;">
+          <span class="chip ${r.status==='active'?'cc':r.status==='complete'?'cok':'cn'}" style="font-size:9px;">${r.status}</span>
+          <div style="display:flex;gap:4px;"><button class="btn btn-ghost btn-xs btn-icon" onclick="editResidence('${r.id}')">✎</button><button class="btn btn-danger btn-xs btn-icon" onclick="delRow('residence_initiatives','${r.id}',loadResidences)">✕</button></div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+async function saveResidence() {
+  const eid=document.getElementById('res-eid').value;
+  const row={name:document.getElementById('ri-name').value.trim(),type:document.getElementById('ri-type').value,status:document.getElementById('ri-status').value,description:document.getElementById('ri-desc').value.trim(),date:document.getElementById('ri-date').value||null,budget:parseFloat(document.getElementById('ri-budget').value)||0,leads:parseInt(document.getElementById('ri-leads').value)||0,assets_produced:parseInt(document.getElementById('ri-assets').value)||0,notes:document.getElementById('ri-notes').value.trim()};
+  if(!row.name){toast('Enter initiative name','err');return;}
+  const {error}=eid?await dbUpd('residence_initiatives',eid,row):await dbIns('residence_initiatives',row);
+  if(error){toast('Error saving','err');return;}
+  toast(eid?'Updated':'Added'); closeModal('m-residence'); loadResidences(); loadDashboard();
+}
+async function editResidence(id) {
+  const {data}=await dbGet('residence_initiatives'); const r=(data||[]).find(x=>x.id===id); if(!r)return;
+  document.getElementById('res-eid').value=r.id; document.getElementById('ri-name').value=r.name; document.getElementById('ri-type').value=r.type||'Campaign'; document.getElementById('ri-status').value=r.status; document.getElementById('ri-desc').value=r.description||''; document.getElementById('ri-date').value=r.date||''; document.getElementById('ri-budget').value=r.budget||0; document.getElementById('ri-leads').value=r.leads||0; document.getElementById('ri-assets').value=r.assets_produced||0; document.getElementById('ri-notes').value=r.notes||'';
+  document.getElementById('mt-res-title').textContent='Edit Initiative'; openModal('m-residence',false);
+}
+
+// ══ META SOCIAL ═════════════════════════════════════════════════
+const META_TOKEN_KEY='meta_page_token';
+const META_PAGE_KEY='meta_page_id';
+
+function checkMetaToken() {
+  const token=localStorage.getItem(META_TOKEN_KEY);
+  const pageId=localStorage.getItem(META_PAGE_KEY);
+  if (token && pageId) { document.getElementById('meta-token').value=token; document.getElementById('meta-page-id').value=pageId; fetchMetaData(token,pageId); }
+  else showMetaSetup();
+}
+function showMetaSetup() {
+  document.getElementById('meta-setup').style.display='block';
+  document.getElementById('meta-dashboard').style.display='none';
+  document.getElementById('meta-error').style.display='none';
+}
+async function connectMeta() {
+  const token=document.getElementById('meta-token').value.trim();
+  const pageId=document.getElementById('meta-page-id').value.trim();
+  if(!token||!pageId){toast('Enter token and page ID','err');return;}
+  await fetchMetaData(token, pageId);
+}
+async function fetchMetaData(token, pageId) {
+  try {
+    const res=await fetch(`https://graph.facebook.com/v19.0/${pageId}?fields=name,fan_count,followers_count,talking_about_count&access_token=${token}`);
+    const data=await res.json();
+    if(data.error){throw new Error(data.error.message);}
+    localStorage.setItem(META_TOKEN_KEY,token);
+    localStorage.setItem(META_PAGE_KEY,pageId);
+    document.getElementById('meta-setup').style.display='none';
+    document.getElementById('meta-dashboard').style.display='block';
+    document.getElementById('meta-error').style.display='none';
+    document.getElementById('meta-page-name').textContent=data.name||'Your Page';
+    document.getElementById('meta-kpis').innerHTML=`
+      <div class="kpi kc"><div class="kpi-l">Page Followers</div><div class="kpi-v">${(data.followers_count||0).toLocaleString()}</div></div>
+      <div class="kpi ks"><div class="kpi-l">Page Fans</div><div class="kpi-v">${(data.fan_count||0).toLocaleString()}</div></div>
+      <div class="kpi kf"><div class="kpi-l">Talking About</div><div class="kpi-v">${(data.talking_about_count||0).toLocaleString()}</div></div>
+      <div class="kpi kn"><div class="kpi-l">Page ID</div><div class="kpi-v" style="font-size:18px;">${pageId}</div></div>
+    `;
+    await fetchIGPosts(token, pageId);
+    await fetchAudience(token, pageId);
+  } catch(e) {
+    document.getElementById('meta-setup').style.display='none';
+    document.getElementById('meta-dashboard').style.display='none';
+    document.getElementById('meta-error').style.display='block';
+    document.getElementById('meta-error-msg').textContent=e.message||'Connection failed. Check your token and page ID.';
+  }
+}
+async function fetchIGPosts(token, pageId) {
+  try {
+    const res=await fetch(`https://graph.facebook.com/v19.0/${pageId}/media?fields=caption,media_type,media_url,thumbnail_url,timestamp,like_count,comments_count,reach&limit=6&access_token=${token}`);
+    const data=await res.json();
+    if(data.error||!data.data){document.getElementById('ig-posts').innerHTML='<div class="empty-t">No Instagram posts found</div>';return;}
+    document.getElementById('ig-posts').innerHTML=data.data.map(p=>`
+      <div class="ig-post">
+        <div class="ig-thumb-ph"></div>
+        <div>
+          <div class="ig-caption">${(p.caption||'').substring(0,80)}${(p.caption||'').length>80?'…':''}</div>
+          <div class="ig-date">${fmtDate(p.timestamp)}</div>
+        </div>
+        <div class="ig-stats">
+          <div><div class="ig-stat-v">${(p.like_count||0).toLocaleString()}</div><div class="ig-stat-l">Likes</div></div>
+          <div><div class="ig-stat-v">${(p.comments_count||0).toLocaleString()}</div><div class="ig-stat-l">Comments</div></div>
+          ${p.reach?`<div><div class="ig-stat-v">${Number(p.reach).toLocaleString()}</div><div class="ig-stat-l">Reach</div></div>`:''}
+        </div>
+      </div>
+    `).join('');
+  } catch(e) { document.getElementById('ig-posts').innerHTML='<div style="font-size:12px;color:var(--t3);">Could not load posts. Ensure Instagram is connected to your Facebook Page.</div>'; }
+}
+async function fetchAudience(token, pageId) {
+  try {
+    const res=await fetch(`https://graph.facebook.com/v19.0/${pageId}/insights?metric=page_impressions_unique,page_post_engagements,page_views_total&period=day&since=${Math.floor(Date.now()/1000)-604800}&access_token=${token}`);
+    const data=await res.json();
+    if(data.error||!data.data){document.getElementById('meta-audience').innerHTML='<div style="font-size:12px;color:var(--t3);">Insights require a Facebook Page with admin access.</div>';return;}
+    const metrics=data.data||[];
+    document.getElementById('meta-audience').innerHTML=metrics.map(m=>{
+      const latest=m.values?.[m.values.length-1]?.value||0;
+      return `<div style="padding:9px 0;border-bottom:1px solid var(--night-d);display:flex;justify-content:space-between;align-items:center;"><span style="font-size:12px;color:var(--t2);font-weight:300;">${m.name.replace(/_/g,' ')}</span><span style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:300;color:var(--t1);">${Number(latest).toLocaleString()}</span></div>`;
+    }).join('')||'<div style="font-size:12px;color:var(--t3);">No insights data available for this period.</div>';
+  } catch(e) { document.getElementById('meta-audience').innerHTML='<div style="font-size:12px;color:var(--t3);">Could not load audience insights.</div>'; }
+}
+function disconnectMeta() {
+  localStorage.removeItem(META_TOKEN_KEY);
+  localStorage.removeItem(META_PAGE_KEY);
+  showMetaSetup();
+  toast('Meta disconnected');
+}
+
+// Init canary on load
+window.addEventListener('DOMContentLoaded', loadCanaryStats);
+</script>
+</body>
+</html>
